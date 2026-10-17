@@ -101,7 +101,7 @@ class HomeScreen extends StatelessWidget {
           ),
           SectionHeader('Learning paths', action: 'All labs', onAction: () => AppShell.switchTab(context, 1)),
           SizedBox(
-            height: 190,
+            height: 240,
             child: ListView.separated(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               scrollDirection: Axis.horizontal,
@@ -122,7 +122,7 @@ class HomeScreen extends StatelessWidget {
           const _SevenSteps(),
           SectionHeader('Popular experiments', action: 'Browse', onAction: () => AppShell.switchTab(context, 1)),
           SizedBox(
-            height: 200,
+            height: 220,
             child: ListView.separated(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               scrollDirection: Axis.horizontal,
@@ -544,7 +544,7 @@ class _SevenSteps extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 92,
+      height: 106,
       child: ListView.separated(
         padding: const EdgeInsets.symmetric(horizontal: 20),
         scrollDirection: Axis.horizontal,
