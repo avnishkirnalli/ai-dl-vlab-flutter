@@ -53,15 +53,18 @@ class Achievement {
 /// and `attempts` tables so the web and app share state.
 class AppState extends ChangeNotifier {
   static const _key = 'aidl_progress_v1';
+  static const _langKey = 'aidl_lang_v1';
   final Map<String, LabProgress> _progress = {};
   String userName = 'Priya';
   String college = 'Sardar Patel Institute of Technology';
   int streak = 7;
+  String selectedLanguage = 'English';
   SharedPreferences? _prefs;
 
   Future<void> load() async {
     try {
       _prefs = await SharedPreferences.getInstance();
+      selectedLanguage = _prefs!.getString(_langKey) ?? 'English';
       final raw = _prefs!.getString(_key);
       if (raw != null) {
         final map = jsonDecode(raw) as Map<String, dynamic>;
@@ -72,6 +75,13 @@ class AppState extends ChangeNotifier {
     } catch (_) {
       _seedDemo();
     }
+    notifyListeners();
+  }
+
+  void setLanguage(String lang) {
+    if (selectedLanguage == lang) return;
+    selectedLanguage = lang;
+    _prefs?.setString(_langKey, lang);
     notifyListeners();
   }
 
