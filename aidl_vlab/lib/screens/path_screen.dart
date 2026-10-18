@@ -5,6 +5,7 @@ import '../data/models.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/language_button.dart';
 import 'experiment_screen.dart';
 
 class PathScreen extends StatelessWidget {
@@ -25,6 +26,10 @@ class PathScreen extends StatelessWidget {
             pinned: true,
             backgroundColor: path.color,
             foregroundColor: Colors.white,
+            actions: const [
+              LanguageButton(color: Colors.white),
+              SizedBox(width: 8),
+            ],
             flexibleSpace: FlexibleSpaceBar(
               title: Text(path.name, style: const TextStyle(fontWeight: FontWeight.w800)),
               background: Container(

@@ -4,6 +4,7 @@ import '../data/experiments.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/language_button.dart';
 import 'experiment_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -15,7 +16,6 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   bool offline = true;
   bool reminders = true;
-  String lang = 'EN';
 
   @override
   Widget build(BuildContext context) {
@@ -142,20 +142,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ListTile(
                 leading: const Icon(Icons.translate_rounded, color: AppColors.maroon),
                 title: const Text('Language', style: TextStyle(fontWeight: FontWeight.w700)),
-                trailing: SegmentedButton<String>(
-                  showSelectedIcon: false,
-                  style: SegmentedButton.styleFrom(
-                    selectedBackgroundColor: AppColors.maroon,
-                    selectedForegroundColor: Colors.white,
-                    visualDensity: VisualDensity.compact,
-                  ),
-                  segments: const [
-                    ButtonSegment(value: 'EN', label: Text('EN')),
-                    ButtonSegment(value: 'HI', label: Text('हि')),
-                  ],
-                  selected: {lang},
-                  onSelectionChanged: (v) => setState(() => lang = v.first),
-                ),
+                trailing: const LanguageButton(),
               ),
             ],
           ),
