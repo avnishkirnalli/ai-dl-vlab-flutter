@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../theme.dart';
-import '../widgets/language_button.dart';
 import 'home_screen.dart';
 import 'labs_screen.dart';
 import 'profile_screen.dart';
@@ -29,29 +27,6 @@ class _AppShellState extends State<AppShell> {
   Widget build(BuildContext context) {
     final pages = [const HomeScreen(), const LabsScreen(), const ProgressScreen(), const ProfileScreen()];
     return Scaffold(
-      appBar: AppBar(
-        title: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                color: AppColors.maroon.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Icon(Icons.science_rounded, color: AppColors.maroon, size: 20),
-            ),
-            const SizedBox(width: 10),
-            const Text(
-              'AI-DL Virtual Lab',
-              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17, color: AppColors.maroon),
-            ),
-          ],
-        ),
-        actions: const [
-          LanguageButton(),
-          SizedBox(width: 8),
-        ],
-      ),
       body: Stack(
         children: [
           for (var i = 0; i < pages.length; i++)

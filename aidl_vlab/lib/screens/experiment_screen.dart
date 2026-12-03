@@ -8,7 +8,6 @@ import '../sims/sim_registry.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
-import '../widgets/language_button.dart';
 import '../widgets/quiz.dart';
 
 void openExperiment(BuildContext context, Experiment exp, {LabStep? step}) {
@@ -329,7 +328,6 @@ class _Header extends StatelessWidget {
                 onPressed: onBookmark,
                 icon: Icon(progress.bookmarked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded, color: Colors.white),
               ),
-              const LanguageButton(color: Colors.white),
               PopupMenuButton<String>(
                 icon: const Icon(Icons.more_vert_rounded, color: Colors.white),
                 onSelected: (v) => v == 'pdf' ? onPdf() : onShare(),
@@ -867,10 +865,6 @@ class _FullscreenSim extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text('${exp.shortTitle} · Simulation', style: const TextStyle(fontWeight: FontWeight.w800)),
-        actions: const [
-          LanguageButton(),
-          SizedBox(width: 8),
-        ],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),

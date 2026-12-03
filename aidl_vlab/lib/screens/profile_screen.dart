@@ -4,7 +4,6 @@ import '../data/experiments.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
-import '../widgets/language_button.dart';
 import 'experiment_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -138,11 +137,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 secondary: const Icon(Icons.notifications_active_rounded, color: AppColors.maroon),
                 title: const Text('Study reminders', style: TextStyle(fontWeight: FontWeight.w700)),
                 subtitle: const Text('Daily at 7:00 PM'),
-              ),
-              ListTile(
-                leading: const Icon(Icons.translate_rounded, color: AppColors.maroon),
-                title: const Text('Language', style: TextStyle(fontWeight: FontWeight.w700)),
-                trailing: const LanguageButton(),
               ),
             ],
           ),
