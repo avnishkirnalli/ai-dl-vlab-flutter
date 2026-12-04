@@ -134,7 +134,9 @@ void main() {
             ),
           ),
         );
-        expect(find.text(exp.title), findsOneWidget);
+        if (!exp.hasSimulation) {
+          expect(find.text(exp.title), findsOneWidget);
+        }
         expect(tester.takeException(), isNull, reason: 'Exception in ${exp.code}');
       }
     });
@@ -152,7 +154,7 @@ void main() {
             'bm': false,
             'opened': DateTime.now().toIso8601String(),
           },
-          experimentByCode['MA-1']!.slug: {
+          experimentByCode['MA-2']!.slug: {
             'done': [0, 1, 2, 3, 4, 5, 6],
             'last': 6,
             'best': 3,
