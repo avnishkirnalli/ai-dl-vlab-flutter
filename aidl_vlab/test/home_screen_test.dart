@@ -33,14 +33,14 @@ void main() {
     expect(find.textContaining('Hi Priya'), findsOneWidget);
     expect(find.textContaining('7-day streak · keep going!'), findsOneWidget);
 
-    // 2. Continue Card (CNN Simulation from seed demo)
+    // 2. Continue Card (DL-5 Simulation from seed demo)
     expect(find.text('CONTINUE'), findsOneWidget);
-    expect(find.textContaining('CNN · Simulation'), findsOneWidget);
+    expect(find.textContaining('CNN Image Classification · Simulation'), findsOneWidget);
     expect(find.textContaining('Step 5 of 7'), findsOneWidget);
     expect(find.byIcon(Icons.play_arrow_rounded), findsWidgets);
 
-    // 3. Quick Stats (13 Experiments, 100+ Questions, Free)
-    expect(find.text('13'), findsOneWidget);
+    // 3. Quick Stats (47 Experiments, 100+ Questions, Free)
+    expect(find.text('47'), findsOneWidget);
     expect(find.text('Experiments'), findsOneWidget);
     expect(find.text('100+'), findsOneWidget);
     expect(find.text('Questions'), findsOneWidget);
@@ -49,13 +49,13 @@ void main() {
 
     // 4. Assigned by your teacher section
     expect(find.text('Assigned by your teacher'), findsOneWidget);
-    expect(find.text('K-Means Clustering'), findsOneWidget);
-    expect(find.text('Support Vector Machine'), findsOneWidget);
+    expect(find.text('Linear Algebra Visualizer'), findsOneWidget);
+    expect(find.text('Probability Distributions Simulator'), findsOneWidget);
     expect(find.text('Due Fri'), findsNWidgets(2));
 
-    // 5. Learning paths section
-    await tester.scrollUntilVisible(find.text('Learning paths'), 200, scrollable: verticalScrollable);
-    expect(find.text('Learning paths'), findsOneWidget);
+    // 5. Learning stages section
+    await tester.scrollUntilVisible(find.text('Learning stages'), 200, scrollable: verticalScrollable);
+    expect(find.text('Learning stages'), findsOneWidget);
 
     // 6. Daily AI byte section
     await tester.scrollUntilVisible(find.text('Daily AI byte'), 200, scrollable: verticalScrollable);
@@ -74,7 +74,6 @@ void main() {
     expect(find.textContaining('Sardar Patel Institute of Technology'), findsOneWidget);
     expect(find.text('Report a problem'), findsOneWidget);
 
-    // Ensure no unhandled exceptions
     expect(tester.takeException(), isNull);
   });
 
@@ -92,5 +91,57 @@ void main() {
     expect(find.descendant(of: navBar, matching: find.text('Labs')), findsOneWidget);
     expect(find.descendant(of: navBar, matching: find.text('Progress')), findsOneWidget);
     expect(find.descendant(of: navBar, matching: find.text('Profile')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('HomeScreen renders and scrolls cleanly at narrow 320x568 with zero RenderFlex overflows', (tester) async {
+    final captured = <FlutterErrorDetails>[];
+    final prev = FlutterError.onError;
+    FlutterError.onError = captured.add;
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      FlutterError.onError = prev;
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    final state = AppState();
+    await state.load();
+
+    await tester.pumpWidget(
+      AppScope(
+        state: state,
+        child: MaterialApp(
+          theme: buildTheme(),
+          home: const Scaffold(body: HomeScreen()),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    final verticalScrollable = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(find.text('Learning stages'), 180, scrollable: verticalScrollable);
+    await tester.pump(const Duration(milliseconds: 100));
+
+    // Scroll horizontal Learning stages list across all 6 stages (including 11-lab ML & AI).
+    final horizontalScrolls = find.byWidgetPredicate(
+      (w) => w is ListView && w.scrollDirection == Axis.horizontal,
+    );
+    expect(horizontalScrolls, findsWidgets);
+    await tester.drag(horizontalScrolls.first, const Offset(-600, 0));
+    await tester.pump(const Duration(milliseconds: 150));
+
+    await tester.scrollUntilVisible(find.text('Report a problem'), 200, scrollable: verticalScrollable);
+    await tester.pump(const Duration(milliseconds: 150));
+
+    expect(
+      captured.where((d) => d.exceptionAsString().contains('overflowed')),
+      isEmpty,
+      reason: captured.map((e) => e.exceptionAsString()).join('\n'),
+    );
+    expect(captured, isEmpty);
+    expect(tester.takeException(), isNull);
   });
 }

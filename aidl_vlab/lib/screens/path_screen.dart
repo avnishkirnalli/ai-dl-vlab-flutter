@@ -15,8 +15,8 @@ class PathScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
     final prog = state.pathProgress(path);
-    final labs = path.slugs.map((s) => experimentBySlug[s]!).toList();
-    final next = labs.firstWhere((e) => !state.of(e.slug).completed, orElse: () => labs.first);
+    final labs = path.slugs.map((s) => experimentBySlug[s]).whereType<Experiment>().toList();
+    final next = labs.isEmpty ? null : labs.firstWhere((e) => !state.of(e.slug).completed, orElse: () => labs.first);
     return Scaffold(
       body: CustomScrollView(
         slivers: [
@@ -26,7 +26,12 @@ class PathScreen extends StatelessWidget {
             backgroundColor: path.color,
             foregroundColor: Colors.white,
             flexibleSpace: FlexibleSpaceBar(
-              title: Text(path.name, style: const TextStyle(fontWeight: FontWeight.w800)),
+              title: Text(
+                path.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontWeight: FontWeight.w800),
+              ),
               background: Container(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -50,15 +55,24 @@ class PathScreen extends StatelessWidget {
                             stroke: 6,
                             color: Colors.white,
                             track: Colors.white24,
-                            child: Text(
-                              '${(prog * 100).round()}%',
-                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
+                            child: Padding(
+                              padding: const EdgeInsets.all(8),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  '${(prog * 100).round()}%',
+                                  maxLines: 1,
+                                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
+                                ),
+                              ),
                             ),
                           ),
                           const SizedBox(width: 14),
                           Expanded(
                             child: Text(
                               '${path.blurb}\n${labs.length} labs · ${path.level}',
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
                               style: const TextStyle(color: Colors.white, height: 1.4, fontWeight: FontWeight.w500),
                             ),
                           ),
@@ -119,9 +133,34 @@ class PathScreen extends StatelessWidget {
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Text(labs[i].title, style: const TextStyle(fontWeight: FontWeight.w800)),
+                                        Text(
+                                          '${labs[i].code} · ${labs[i].title}',
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(fontWeight: FontWeight.w800),
+                                        ),
                                         const SizedBox(height: 4),
-                                        StatusText(fraction: state.of(labs[i].slug).fraction, completed: state.of(labs[i].slug).completed),
+                                        Wrap(
+                                          spacing: 6,
+                                          runSpacing: 4,
+                                          crossAxisAlignment: WrapCrossAlignment.center,
+                                          children: [
+                                            Pill(
+                                              labs[i].hasSimulation ? labs[i].simStatus.label : 'Coming Soon',
+                                              color: !labs[i].hasSimulation
+                                                  ? AppColors.muted
+                                                  : switch (labs[i].simStatus) {
+                                                      SimStatus.live => AppColors.right,
+                                                      SimStatus.precomputed => AppColors.tip,
+                                                      SimStatus.comingSoon => AppColors.muted,
+                                                    },
+                                            ),
+                                            StatusText(
+                                              fraction: state.of(labs[i].slug).fraction,
+                                              completed: state.of(labs[i].slug).completed,
+                                            ),
+                                          ],
+                                        ),
                                       ],
                                     ),
                                   ),
@@ -161,15 +200,21 @@ class PathScreen extends StatelessWidget {
           ),
         ],
       ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-          child: FilledButton(
-            onPressed: () => openExperiment(context, next),
-            child: Text(prog >= 1 ? 'Review path' : 'Continue: ${next.shortTitle} →'),
-          ),
-        ),
-      ),
+      bottomNavigationBar: next == null
+          ? null
+          : SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                child: FilledButton(
+                  onPressed: () => openExperiment(context, next),
+                  child: Text(
+                    prog >= 1 ? 'Review path' : 'Continue: ${next.shortTitle} →',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+            ),
     );
   }
 }

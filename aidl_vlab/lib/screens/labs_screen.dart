@@ -1,7 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../data/experiments.dart';
 import '../data/models.dart';
+import '../data/stages.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
@@ -15,61 +18,82 @@ class LabsScreen extends StatefulWidget {
 
 class _LabsScreenState extends State<LabsScreen> {
   String query = '';
+  StageId? selectedStage;
   String filter = 'All';
-  bool byPath = false;
+  bool byStage = true;
   static const filters = [
     'All',
+    'Live simulation',
+    'Precomputed demonstration',
+    'Coming Soon',
     'Beginner',
     'Intermediate',
     'Advanced',
-    'ML',
-    'Unsupervised',
-    'Neural Networks',
-    'Vision',
-    'Camera',
     '≤ 20 min',
   ];
 
   bool _match(Experiment e) {
     final q = query.trim().toLowerCase();
-    if (q.isNotEmpty &&
-        !e.title.toLowerCase().contains(q) &&
-        !e.tagline.toLowerCase().contains(q) &&
-        !e.keyTerms.any((k) => k.toLowerCase().contains(q))) {
-      return false;
+    if (q.isNotEmpty) {
+      final stage = stageById[e.stage]!;
+      final matchesText =
+          e.title.toLowerCase().contains(q) ||
+          e.code.toLowerCase().contains(q) ||
+          e.tagline.toLowerCase().contains(q) ||
+          stage.title.toLowerCase().contains(q) ||
+          stage.shortTitle.toLowerCase().contains(q) ||
+          e.keyTerms.any((k) => k.toLowerCase().contains(q));
+      if (!matchesText) return false;
     }
+    if (selectedStage != null && e.stage != selectedStage) return false;
     return switch (filter) {
       'All' => true,
+      'Live simulation' => e.simStatus == SimStatus.live,
+      'Precomputed demonstration' => e.simStatus == SimStatus.precomputed,
+      'Coming Soon' => e.simStatus == SimStatus.comingSoon,
       'Beginner' || 'Intermediate' || 'Advanced' => e.level == filter,
-      'Camera' => e.usesCamera,
       '≤ 20 min' => e.minutes <= 20,
-      _ => e.topic == filter,
+      _ => true,
     };
   }
 
-  List<Widget> _pathSlivers(List<Experiment> list) => [
-    for (final p in learningPaths)
-      if (p.slugs.any((s) => list.contains(experimentBySlug[s])))
+  List<Widget> _stageSlivers(List<Experiment> list) => [
+    for (final stage in stages)
+      if (list.any((e) => e.stage == stage.id))
         SliverList.list(
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-              child: Row(
-                children: [
-                  Icon(p.icon, color: p.color, size: 20),
-                  const SizedBox(width: 8),
-                  Text(p.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-                  const SizedBox(width: 8),
-                  Text(p.level, style: const TextStyle(color: AppColors.muted, fontSize: 12.5)),
-                ],
-              ),
+            Builder(
+              builder: (_) {
+                final stageExps = list.where((e) => e.stage == stage.id).toList();
+                return Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+                  child: Row(
+                    children: [
+                      Icon(stage.icon, color: stage.accentColor, size: 20),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          stage.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        '${stageExps.length} ${stageExps.length == 1 ? 'lab' : 'labs'}',
+                        style: const TextStyle(color: AppColors.muted, fontSize: 12.5, fontWeight: FontWeight.w600),
+                      ),
+                    ],
+                  ),
+                );
+              },
             ),
-            for (final (i, s) in p.slugs.indexed)
-              if (list.contains(experimentBySlug[s]))
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-                  child: ExperimentCard(exp: experimentBySlug[s]!, order: i + 1),
-                ),
+            for (final (i, exp) in list.where((e) => e.stage == stage.id).indexed)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+                child: ExperimentCard(exp: exp, order: i + 1),
+              ),
           ],
         ),
     const SliverToBoxAdapter(child: SizedBox(height: 16)),
@@ -78,6 +102,8 @@ class _LabsScreenState extends State<LabsScreen> {
   @override
   Widget build(BuildContext context) {
     final list = experiments.where(_match).toList();
+    final textScale = math.max(1.0, MediaQuery.textScalerOf(context).scale(12.0) / 12.0);
+    final chipRailHeight = 46 + (textScale - 1.0) * 18;
     return SafeArea(
       bottom: false,
       child: CustomScrollView(
@@ -89,9 +115,9 @@ class _LabsScreenState extends State<LabsScreen> {
                 children: [
                   Expanded(child: Text('Experiments', style: Theme.of(context).textTheme.headlineMedium)),
                   IconButton(
-                    tooltip: byPath ? 'Show as list' : 'Group by learning path',
-                    onPressed: () => setState(() => byPath = !byPath),
-                    icon: Icon(byPath ? Icons.view_agenda_rounded : Icons.route_rounded, color: AppColors.maroon),
+                    tooltip: byStage ? 'Show as list' : 'Group by stage',
+                    onPressed: () => setState(() => byStage = !byStage),
+                    icon: Icon(byStage ? Icons.view_agenda_rounded : Icons.route_rounded, color: AppColors.maroon),
                   ),
                 ],
               ),
@@ -103,7 +129,7 @@ class _LabsScreenState extends State<LabsScreen> {
               child: TextField(
                 onChanged: (v) => setState(() => query = v),
                 decoration: InputDecoration(
-                  hintText: 'Search ${experiments.length} labs, topics, terms…',
+                  hintText: 'Search ${experiments.length} labs, codes, stages, terms…',
                   prefixIcon: const Icon(Icons.search_rounded),
                   filled: true,
                   fillColor: Colors.white,
@@ -126,9 +152,47 @@ class _LabsScreenState extends State<LabsScreen> {
           ),
           SliverToBoxAdapter(
             child: SizedBox(
-              height: 48,
+              height: chipRailHeight,
               child: ListView.separated(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
+                scrollDirection: Axis.horizontal,
+                itemCount: stages.length + 1,
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
+                itemBuilder: (context, i) {
+                  if (i == 0) {
+                    final sel = selectedStage == null;
+                    return ChoiceChip(
+                      label: const Text('All stages'),
+                      selected: sel,
+                      showCheckmark: false,
+                      onSelected: (_) => setState(() => selectedStage = null),
+                      selectedColor: AppColors.ink,
+                      backgroundColor: Colors.white,
+                      labelStyle: TextStyle(color: sel ? Colors.white : AppColors.ink, fontWeight: FontWeight.w700, fontSize: 13),
+                      side: BorderSide(color: sel ? AppColors.ink : AppColors.line),
+                    );
+                  }
+                  final stage = stages[i - 1];
+                  final sel = selectedStage == stage.id;
+                  return ChoiceChip(
+                    label: Text('${stage.codePrefix} · ${stage.shortTitle}'),
+                    selected: sel,
+                    showCheckmark: false,
+                    onSelected: (_) => setState(() => selectedStage = sel ? null : stage.id),
+                    selectedColor: stage.accentColor,
+                    backgroundColor: Colors.white,
+                    labelStyle: TextStyle(color: sel ? Colors.white : stage.accentColor, fontWeight: FontWeight.w700, fontSize: 13),
+                    side: BorderSide(color: sel ? stage.accentColor : stage.accentColor.withValues(alpha: 0.35)),
+                  );
+                },
+              ),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: SizedBox(
+              height: chipRailHeight,
+              child: ListView.separated(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
                 scrollDirection: Axis.horizontal,
                 itemCount: filters.length,
                 separatorBuilder: (_, _) => const SizedBox(width: 8),
@@ -163,11 +227,11 @@ class _LabsScreenState extends State<LabsScreen> {
                 ),
               ),
             )
-          else if (byPath)
-            ..._pathSlivers(list)
+          else if (byStage)
+            ..._stageSlivers(list)
           else
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+              padding: const EdgeInsets.fromLTRB(20, 6, 20, 24),
               sliver: SliverList.separated(
                 itemCount: list.length,
                 separatorBuilder: (_, _) => const SizedBox(height: 10),
@@ -191,6 +255,12 @@ class ExperimentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = AppScope.of(context).of(exp.slug);
+    final stage = stageById[exp.stage]!;
+    final statusColor = switch (exp.simStatus) {
+      SimStatus.live => AppColors.right,
+      SimStatus.precomputed => AppColors.tip,
+      SimStatus.comingSoon => AppColors.muted,
+    };
     return AppCard(
       onTap: () => openExperiment(context, exp, step: p.started && !p.completed ? p.lastStep : null),
       padding: const EdgeInsets.all(12),
@@ -239,9 +309,14 @@ class ExperimentCard extends StatelessWidget {
                   runSpacing: 6,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
+                    Pill(exp.code, color: stage.accentColor),
+                    Pill(
+                      exp.hasSimulation ? exp.simStatus.label : 'Coming Soon',
+                      color: exp.hasSimulation ? statusColor : AppColors.muted,
+                    ),
                     LevelPill(exp.level),
                     Pill('${exp.minutes} min', color: AppColors.muted, icon: Icons.schedule_rounded),
-                    StatusText(fraction: p.fraction, completed: p.completed, camera: exp.usesCamera),
+                    StatusText(fraction: p.fraction, completed: p.completed),
                   ],
                 ),
               ],

@@ -43,7 +43,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   radius: 32,
                   backgroundColor: Colors.white,
                   child: Text(
-                    s.userName[0],
+                    s.userName.isEmpty ? '?' : s.userName[0].toUpperCase(),
                     style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: AppColors.maroon),
                   ),
                 ),
@@ -54,12 +54,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     children: [
                       Text(
                         '${s.userName} Sharma',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800),
                       ),
-                      Text('priya.sharma@spit.ac.in', style: TextStyle(color: Colors.white.withValues(alpha: 0.8))),
+                      Text(
+                        'priya.sharma@spit.ac.in',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: Colors.white.withValues(alpha: 0.8)),
+                      ),
                       const SizedBox(height: 6),
                       const Wrap(
                         spacing: 6,
+                        runSpacing: 6,
                         children: [
                           Pill('Student', color: Colors.white, icon: Icons.school_rounded),
                           Pill('TE Comps · Sem 5', color: Colors.white),
@@ -128,7 +136,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 activeTrackColor: AppColors.maroon,
                 secondary: const Icon(Icons.download_for_offline_rounded, color: AppColors.maroon),
                 title: const Text('Offline mode', style: TextStyle(fontWeight: FontWeight.w700)),
-                subtitle: Text(offline ? 'Theory + tests for 13 labs · 4.2 MB' : 'Download theory and tests'),
+                subtitle: Text(
+                  offline
+                      ? 'Theory & tests for ${implementedExperiments.length} active (${experiments.length} total) labs'
+                      : 'Download theory and tests',
+                ),
               ),
               SwitchListTile.adaptive(
                 value: reminders,

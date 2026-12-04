@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../data/experiments.dart';
 import '../data/models.dart';
+import '../data/stages.dart';
 import '../sims/sim_registry.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
@@ -184,12 +185,18 @@ class _ExperimentScreenState extends State<ExperimentScreen> {
                           style: TextButton.styleFrom(minimumSize: const Size(0, 52)),
                           child: Text(
                             'Skip to ${LabStep.values[step.index + 1].label} →',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
                           ),
                         )
                       : FilledButton(
                           onPressed: _next,
-                          child: Text(isLast ? 'Finish lab ✓' : 'Next: ${LabStep.values[step.index + 1].label} →'),
+                          child: Text(
+                            isLast ? 'Finish lab ✓' : 'Next: ${LabStep.values[step.index + 1].label} →',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                 ),
               ],
@@ -205,10 +212,7 @@ class _ExperimentScreenState extends State<ExperimentScreen> {
       case LabStep.aim:
         return _AimView(exp: exp);
       case LabStep.theory:
-        return _TheoryView(
-          exp: exp,
-          onVideo: () => _snack('Video plays when online (demo)', icon: Icons.play_circle_rounded),
-        );
+        return _TheoryView(exp: exp);
       case LabStep.preTest:
         return QuizView(
           key: const ValueKey('pre'),
@@ -315,7 +319,7 @@ class _Header extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Exp ${exp.id} · Step ${step.index + 1}/7 · ${step.label}',
+                      '${exp.code} · Step ${step.index + 1}/7 · ${step.label}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(color: Colors.white70, fontSize: 12.5),
@@ -438,12 +442,18 @@ class _StepRail extends StatelessWidget {
 
 // ──────────────────────────────── Step views ────────────────────────────────
 
+IconData _simStatusIcon(SimStatus status) => switch (status) {
+  SimStatus.live => Icons.bolt_rounded,
+  SimStatus.precomputed => Icons.photo_library_rounded,
+  SimStatus.comingSoon => Icons.schedule_rounded,
+};
+
 class _AimView extends StatelessWidget {
   final Experiment exp;
   const _AimView({required this.exp});
   @override
   Widget build(BuildContext context) {
-    final path = learningPaths.firstWhere((p) => p.slugs.contains(exp.slug));
+    final stage = stageById[exp.stage]!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -463,7 +473,7 @@ class _AimView extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${path.name}  ›  Experiment ${exp.id}',
+                    '${stage.title}  ›  ${exp.code}',
                     style: const TextStyle(color: Colors.white70, fontSize: 12.5, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 6),
@@ -476,10 +486,10 @@ class _AimView extends StatelessWidget {
                     spacing: 8,
                     runSpacing: 8,
                     children: [
+                      Pill(exp.code, color: Colors.white, icon: stage.icon),
                       Pill(exp.level, color: Colors.white, icon: Icons.signal_cellular_alt_rounded),
                       Pill('${exp.minutes} min', color: Colors.white, icon: Icons.schedule_rounded),
-                      Pill(exp.topic, color: Colors.white, icon: Icons.category_rounded),
-                      if (exp.usesCamera) const Pill('Camera lab', color: Colors.white, icon: Icons.photo_camera_rounded),
+                      Pill(exp.simStatus.label, color: Colors.white, icon: _simStatusIcon(exp.simStatus)),
                     ],
                   ),
                 ],
@@ -515,18 +525,34 @@ class _AimView extends StatelessWidget {
           ),
         const SizedBox(height: 14),
         const _H('Before you start', Icons.backpack_rounded),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final p in exp.prerequisites)
-              Chip(
-                avatar: const Icon(Icons.school_outlined, size: 16, color: AppColors.maroon),
-                label: Text(p),
-                backgroundColor: Colors.white,
-              ),
-          ],
-        ),
+        if (exp.prerequisites.isEmpty)
+          const Text(
+            'None — entry-level lab',
+            style: TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600),
+          )
+        else
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final p in exp.prerequisites) _RelatedLabChip(code: p, icon: Icons.school_outlined),
+            ],
+          ),
+        const SizedBox(height: 20),
+        const _H('Unlocks', Icons.lock_open_rounded),
+        if (exp.unlocks.isEmpty)
+          Text(
+            'Capstone lab in ${stage.shortTitle}',
+            style: const TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600),
+          )
+        else
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final u in exp.unlocks) _RelatedLabChip(code: u, icon: Icons.arrow_forward_rounded),
+            ],
+          ),
         const SizedBox(height: 20),
         const _Tip('Progress is saved after every step, so you can stop and continue later on web or app.'),
       ],
@@ -534,150 +560,140 @@ class _AimView extends StatelessWidget {
   }
 }
 
+class _RelatedLabChip extends StatelessWidget {
+  final String code;
+  final IconData icon;
+  const _RelatedLabChip({required this.code, required this.icon});
+
+  @override
+  Widget build(BuildContext context) {
+    final target = experimentByCode[code];
+    final label = target != null ? '${target.code}: ${target.title}' : code;
+    return Pressable(
+      onTap: target == null ? null : () => openExperiment(context, target),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.line),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 16, color: AppColors.maroon),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: AppColors.ink),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _TheoryView extends StatelessWidget {
   final Experiment exp;
-  final VoidCallback onVideo;
-  const _TheoryView({required this.exp, required this.onVideo});
+  const _TheoryView({required this.exp});
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Pressable(
-          onTap: onVideo,
-          child: Container(
-            height: 170,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              gradient: const LinearGradient(colors: [Color(0xFF1A2140), Color(0xFF2B3A67)]),
-            ),
-            child: Stack(
+        if (exp.theory.isEmpty) ...[
+          AppCard(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Positioned.fill(child: CustomPaint(painter: _WavePainter(exp.gradient.first))),
-                Center(
-                  child: Container(
-                    width: 60,
-                    height: 60,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.3), blurRadius: 16)],
-                    ),
-                    child: const Icon(Icons.play_arrow_rounded, color: AppColors.maroon, size: 36),
-                  ),
-                ),
-                const Positioned(
-                  left: 14,
-                  bottom: 12,
+                const Icon(Icons.menu_book_rounded, color: AppColors.muted),
+                const SizedBox(width: 12),
+                Expanded(
                   child: Text(
-                    '3-min explainer video',
-                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
-                  ),
-                ),
-                Positioned(
-                  right: 14,
-                  bottom: 12,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                    decoration: BoxDecoration(color: Colors.black45, borderRadius: BorderRadius.circular(4)),
-                    child: const Text(
-                      '03:12',
-                      style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
-                    ),
+                    'Detailed theory sections and mathematical derivations for ${exp.code} (${exp.title}) will appear here.',
+                    style: const TextStyle(color: AppColors.muted, height: 1.45),
                   ),
                 ),
               ],
             ),
           ),
-        ),
-        const SizedBox(height: 20),
-        for (final (i, s) in exp.theory.indexed) ...[
-          Row(
-            children: [
-              Container(
-                width: 28,
-                height: 28,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(color: AppColors.blush, borderRadius: BorderRadius.circular(8)),
-                child: Text(
-                  '${i + 1}',
-                  style: const TextStyle(color: AppColors.maroon, fontWeight: FontWeight.w900),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(child: Text(s.heading, style: Theme.of(context).textTheme.titleLarge)),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Text(s.body, style: Theme.of(context).textTheme.bodyLarge),
-          if (s.equation != null) ...[const SizedBox(height: 12), _Equation(s.equation!, s.equationCaption)],
           const SizedBox(height: 24),
-        ],
-        const _H('Key terms', Icons.key_rounded),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final t in exp.keyTerms)
-              ActionChip(
-                label: Text(
-                  t,
-                  style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.maroon),
+        ] else
+          for (final (i, s) in exp.theory.indexed) ...[
+            Row(
+              children: [
+                Container(
+                  width: 28,
+                  height: 28,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: AppColors.blush, borderRadius: BorderRadius.circular(8)),
+                  child: Text(
+                    '${i + 1}',
+                    style: const TextStyle(color: AppColors.maroon, fontWeight: FontWeight.w900),
+                  ),
                 ),
-                backgroundColor: AppColors.blush,
-                side: BorderSide.none,
-                onPressed: () => showModalBottomSheet(
-                  context: context,
-                  showDragHandle: true,
-                  backgroundColor: Colors.white,
-                  builder: (_) => Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(t, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Glossary entry for "$t" in the context of ${exp.shortTitle}. (Dummy text — the CMS supplies the real definition, examples and a link to where it appears in the theory.)',
-                          style: const TextStyle(fontSize: 15.5, height: 1.5),
+                const SizedBox(width: 10),
+                Expanded(child: Text(s.heading, style: Theme.of(context).textTheme.titleLarge)),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(s.body, style: Theme.of(context).textTheme.bodyLarge),
+            if (s.equation != null) ...[const SizedBox(height: 12), _Equation(s.equation!, s.equationCaption)],
+            const SizedBox(height: 24),
+          ],
+        const _H('Key terms', Icons.key_rounded),
+        if (exp.glossary.isEmpty)
+          const Text(
+            'No glossary terms added yet.',
+            style: TextStyle(color: AppColors.muted),
+          )
+        else
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final g in exp.glossary)
+                ActionChip(
+                  label: Text(
+                    g.term,
+                    style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.maroon),
+                  ),
+                  backgroundColor: AppColors.blush,
+                  side: BorderSide.none,
+                  onPressed: () => showModalBottomSheet(
+                    context: context,
+                    showDragHandle: true,
+                    isScrollControlled: true,
+                    backgroundColor: Colors.white,
+                    builder: (_) => SafeArea(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(g.term, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+                            const SizedBox(height: 8),
+                            Text(
+                              g.definition,
+                              style: const TextStyle(fontSize: 15.5, height: 1.5),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-          ],
-        ),
+            ],
+          ),
       ],
     );
   }
-}
-
-class _WavePainter extends CustomPainter {
-  final Color color;
-  _WavePainter(this.color);
-  @override
-  void paint(Canvas canvas, Size size) {
-    for (var k = 0; k < 4; k++) {
-      final path = Path();
-      for (var x = 0.0; x <= size.width; x += 4) {
-        final y = size.height * (0.55 + 0.08 * k) + math.sin(x / size.width * math.pi * (2 + k) + k) * (16 - k * 3);
-        x == 0 ? path.moveTo(x, y) : path.lineTo(x, y);
-      }
-      canvas.drawPath(
-        path,
-        Paint()
-          ..color = color.withValues(alpha: 0.5 - k * 0.1)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }
 
 class _Equation extends StatelessWidget {
@@ -752,6 +768,14 @@ class _ProcedureList extends StatelessWidget {
   const _ProcedureList(this.steps);
   @override
   Widget build(BuildContext context) {
+    if (steps.isEmpty) {
+      return const AppCard(
+        child: Text(
+          'Step-by-step simulation instructions will appear here.',
+          style: TextStyle(color: AppColors.muted, height: 1.45),
+        ),
+      );
+    }
     return Column(
       children: [
         for (var i = 0; i < steps.length; i++)
@@ -834,24 +858,26 @@ class _SimView extends StatelessWidget {
             const Expanded(
               child: Text('Simulation', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
             ),
-            IconButton.filledTonal(
-              tooltip: 'Help',
-              onPressed: onHelp,
-              style: IconButton.styleFrom(backgroundColor: AppColors.tipBg, foregroundColor: AppColors.tip),
-              icon: const Icon(Icons.help_outline_rounded),
-            ),
-            const SizedBox(width: 6),
-            IconButton.filledTonal(
-              tooltip: 'Full screen',
-              onPressed: () =>
-                  Navigator.of(context).push(MaterialPageRoute(fullscreenDialog: true, builder: (_) => _FullscreenSim(exp: exp))),
-              style: IconButton.styleFrom(backgroundColor: AppColors.blush, foregroundColor: AppColors.maroon),
-              icon: const Icon(Icons.fullscreen_rounded),
-            ),
+            if (exp.simStatus != SimStatus.comingSoon) ...[
+              IconButton.filledTonal(
+                tooltip: 'Help',
+                onPressed: onHelp,
+                style: IconButton.styleFrom(backgroundColor: AppColors.tipBg, foregroundColor: AppColors.tip),
+                icon: const Icon(Icons.help_outline_rounded),
+              ),
+              const SizedBox(width: 6),
+              IconButton.filledTonal(
+                tooltip: 'Full screen',
+                onPressed: () =>
+                    Navigator.of(context).push(MaterialPageRoute(fullscreenDialog: true, builder: (_) => _FullscreenSim(exp: exp))),
+                style: IconButton.styleFrom(backgroundColor: AppColors.blush, foregroundColor: AppColors.maroon),
+                icon: const Icon(Icons.fullscreen_rounded),
+              ),
+            ],
           ],
         ),
         const SizedBox(height: 12),
-        buildSimulation(exp.slug),
+        buildSimulation(exp),
       ],
     );
   }
@@ -869,7 +895,7 @@ class _FullscreenSim extends StatelessWidget {
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
         child: Center(
-          child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 720), child: buildSimulation(exp.slug)),
+          child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 720), child: buildSimulation(exp)),
         ),
       ),
     );
@@ -894,7 +920,15 @@ class _ReferencesViewState extends State<_ReferencesView> {
       children: [
         Text('References', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
         const SizedBox(height: 14),
-        for (final (i, r) in widget.exp.references.indexed)
+        if (widget.exp.references.isEmpty)
+          const AppCard(
+            child: Text(
+              'Curated papers, textbooks, and documentation references will appear here.',
+              style: TextStyle(color: AppColors.muted, height: 1.45),
+            ),
+          )
+        else
+          for (final (i, r) in widget.exp.references.indexed)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: AppCard(
@@ -948,15 +982,20 @@ class _ReferencesViewState extends State<_ReferencesView> {
                     children: [
                       const Text('How was this lab?', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
                       const SizedBox(height: 8),
-                      Row(
+                      Wrap(
+                        spacing: 2,
+                        runSpacing: 2,
                         children: [
                           for (var i = 1; i <= 5; i++)
                             IconButton(
+                              visualDensity: VisualDensity.compact,
+                              constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+                              padding: const EdgeInsets.all(4),
                               onPressed: () => setState(() => rating = i),
                               icon: AnimatedScale(
                                 scale: rating >= i ? 1.15 : 1,
                                 duration: const Duration(milliseconds: 150),
-                                child: Icon(rating >= i ? Icons.star_rounded : Icons.star_outline_rounded, color: AppColors.gold, size: 32),
+                                child: Icon(rating >= i ? Icons.star_rounded : Icons.star_outline_rounded, color: AppColors.gold, size: 30),
                               ),
                             ),
                         ],
@@ -1005,7 +1044,7 @@ class _H extends StatelessWidget {
         children: [
           Icon(icon, color: AppColors.maroon, size: 20),
           const SizedBox(width: 8),
-          Text(text, style: Theme.of(context).textTheme.titleLarge),
+          Expanded(child: Text(text, style: Theme.of(context).textTheme.titleLarge)),
         ],
       ),
     );
@@ -1083,7 +1122,10 @@ class _CompletionDialogState extends State<_CompletionDialog> with SingleTickerP
                 Row(
                   children: [
                     _MiniStat('Steps', '${p.done.length}/7'),
-                    _MiniStat('Best post-test', p.bestPost == null ? '—' : '${p.bestPost}/${widget.exp.postTest.length}'),
+                    _MiniStat(
+                      'Best post-test',
+                      p.bestPost == null || widget.exp.postTest.isEmpty ? '—' : '${p.bestPost}/${widget.exp.postTest.length}',
+                    ),
                     _MiniStat('Attempts', '${p.attempts}'),
                   ],
                 ),

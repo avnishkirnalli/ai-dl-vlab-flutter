@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/experiments.dart';
 import '../data/models.dart';
+import '../data/stages.dart';
 
 class LabProgress {
   final Set<LabStep> done;
@@ -14,8 +15,14 @@ class LabProgress {
   bool bookmarked;
   DateTime? lastOpened;
 
-  LabProgress({Set<LabStep>? done, this.lastStep = LabStep.aim, this.bestPost, this.attempts = 0, this.bookmarked = false, this.lastOpened})
-    : done = done ?? {};
+  LabProgress({
+    Set<LabStep>? done,
+    this.lastStep = LabStep.aim,
+    this.bestPost,
+    this.attempts = 0,
+    this.bookmarked = false,
+    this.lastOpened,
+  }) : done = done ?? {};
 
   double get fraction => done.length / LabStep.values.length;
   bool get completed => done.length == LabStep.values.length;
@@ -65,30 +72,39 @@ class AppState extends ChangeNotifier {
       final raw = _prefs!.getString(_key);
       if (raw != null) {
         final map = jsonDecode(raw) as Map<String, dynamic>;
+        _progress.clear();
         map.forEach((k, v) => _progress[k] = LabProgress.fromJson(v as Map<String, dynamic>));
       } else {
+        _progress.clear();
         _seedDemo();
       }
     } catch (_) {
+      _progress.clear();
       _seedDemo();
     }
     notifyListeners();
   }
 
-  /// Demo data so the first launch matches the proposal mock-ups.
+  /// Demo data using valid 47-catalogue slugs on first launch.
   void _seedDemo() {
-    _progress['backpropagation'] = LabProgress(
-      done: LabStep.values.toSet(),
-      lastStep: LabStep.references,
-      bestPost: 5,
-      attempts: 2,
-      lastOpened: DateTime.now().subtract(const Duration(days: 2)),
-    );
-    _progress['cnn'] = LabProgress(
-      done: {LabStep.aim, LabStep.theory, LabStep.preTest, LabStep.procedure},
-      lastStep: LabStep.simulation,
-      lastOpened: DateTime.now().subtract(const Duration(hours: 3)),
-    );
+    final ma1 = experimentByCode['MA-1'];
+    if (ma1 != null) {
+      _progress[ma1.slug] = LabProgress(
+        done: LabStep.values.toSet(),
+        lastStep: LabStep.references,
+        bestPost: ma1.postTest.isNotEmpty ? ma1.postTest.length : null,
+        attempts: ma1.postTest.isNotEmpty ? 1 : 0,
+        lastOpened: DateTime.now().subtract(const Duration(days: 2)),
+      );
+    }
+    final dl5 = experimentByCode['DL-5'];
+    if (dl5 != null) {
+      _progress[dl5.slug] = LabProgress(
+        done: {LabStep.aim, LabStep.theory, LabStep.preTest, LabStep.procedure},
+        lastStep: LabStep.simulation,
+        lastOpened: DateTime.now().subtract(const Duration(hours: 3)),
+      );
+    }
   }
 
   void _save() {
@@ -137,7 +153,9 @@ class AppState extends ChangeNotifier {
   }
 
   Experiment? get continueExperiment {
-    final open = _progress.entries.where((e) => !e.value.completed && e.value.lastOpened != null).toList()
+    final open = _progress.entries
+        .where((e) => experimentBySlug.containsKey(e.key) && !e.value.completed && e.value.lastOpened != null)
+        .toList()
       ..sort((a, b) => b.value.lastOpened!.compareTo(a.value.lastOpened!));
     if (open.isEmpty) return null;
     return experimentBySlug[open.first.key];
@@ -148,34 +166,52 @@ class AppState extends ChangeNotifier {
   int get stepsDone => experiments.fold(0, (s, e) => s + of(e.slug).done.length);
 
   double get averageScore {
-    final scored = experiments.where((e) => of(e.slug).bestPost != null).toList();
+    final scored = experiments.where((e) => e.postTest.isNotEmpty && of(e.slug).bestPost != null).toList();
     if (scored.isEmpty) return 0;
     return scored.fold<double>(0, (s, e) => s + of(e.slug).bestPost! / e.postTest.length) / scored.length;
   }
 
-  double pathProgress(LearningPath p) => p.slugs.fold<double>(0, (s, slug) => s + of(slug).fraction) / p.slugs.length;
+  double pathProgress(LearningPath p) {
+    final validSlugs = p.slugs.where(experimentBySlug.containsKey).toList();
+    if (validSlugs.isEmpty) return 0;
+    return validSlugs.fold<double>(0, (s, slug) => s + of(slug).fraction) / validSlugs.length;
+  }
+
+  double stageProgress(StageId id) {
+    final stageExps = experimentsForStage(id);
+    if (stageExps.isEmpty) return 0;
+    return stageExps.fold<double>(0, (s, e) => s + of(e.slug).fraction) / stageExps.length;
+  }
+
+  int stageCompletedCount(StageId id) =>
+      experimentsForStage(id).where((e) => of(e.slug).completed).length;
 
   List<Achievement> get badges {
-    bool path(String n) => pathProgress(learningPaths.firstWhere((p) => p.name == n)) >= 1;
-    final perfect = experiments.any((e) => of(e.slug).bestPost == e.postTest.length);
+    final perfect = experiments.any((e) => e.postTest.isNotEmpty && of(e.slug).bestPost == e.postTest.length);
     return [
       Achievement('First Steps', 'Finish your first experiment', Icons.rocket_launch_rounded, const Color(0xFFFF7043), completedCount >= 1),
       Achievement('On Fire', '7-day learning streak', Icons.local_fire_department_rounded, const Color(0xFFF4511E), streak >= 7),
       Achievement('Perfectionist', 'Score 100% on a post-test', Icons.workspace_premium_rounded, const Color(0xFFE8A317), perfect),
       Achievement(
-        'Neural Ninja',
-        'Complete the Neural Networks path',
-        Icons.psychology_rounded,
-        const Color(0xFF6A1B9A),
-        path('Neural Networks'),
+        'Math Pioneer',
+        'Complete all ${stageById[StageId.ma]!.shortTitle} labs',
+        stageById[StageId.ma]!.icon,
+        stageById[StageId.ma]!.accentColor,
+        stageProgress(StageId.ma) >= 1,
       ),
-      Achievement('ML Master', 'Complete the ML Basics path', Icons.school_rounded, const Color(0xFFD84315), path('ML Basics')),
       Achievement(
-        'Visionary',
-        'Complete the Computer Vision path',
-        Icons.visibility_rounded,
-        const Color(0xFF1565C0),
-        path('Computer Vision'),
+        'Stats Scholar',
+        'Complete all ${stageById[StageId.st]!.shortTitle} labs',
+        stageById[StageId.st]!.icon,
+        stageById[StageId.st]!.accentColor,
+        stageProgress(StageId.st) >= 1,
+      ),
+      Achievement(
+        'Deep Learner',
+        'Complete all ${stageById[StageId.dl]!.shortTitle} labs',
+        stageById[StageId.dl]!.icon,
+        stageById[StageId.dl]!.accentColor,
+        stageProgress(StageId.dl) >= 1,
       ),
       Achievement(
         'Explorer',
@@ -186,7 +222,7 @@ class AppState extends ChangeNotifier {
       ),
       Achievement(
         'Lab Legend',
-        'Complete all 13 experiments',
+        'Complete all ${experiments.length} experiments',
         Icons.emoji_events_rounded,
         const Color(0xFF990000),
         completedCount == experiments.length,

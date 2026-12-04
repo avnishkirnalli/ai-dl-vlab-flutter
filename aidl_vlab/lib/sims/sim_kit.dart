@@ -6,6 +6,8 @@ import 'package:flutter/scheduler.dart';
 
 import '../theme.dart';
 
+export 'sim_plotters.dart';
+
 /// Dark, rounded canvas panel that all simulations draw into.
 class SimPanel extends StatelessWidget {
   final Widget child;

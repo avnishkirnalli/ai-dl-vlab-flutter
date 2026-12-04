@@ -14,6 +14,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    androidResources {
+        noCompress += listOf("tflite", "lite")
+    }
+
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "in.ac.spit.aidl_vlab"
@@ -46,4 +50,23 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+gradle.projectsEvaluated {
+    rootProject.subprojects {
+        if (name != "app") {
+            val javaTarget = tasks.withType(JavaCompile::class.java)
+                .firstOrNull()
+                ?.targetCompatibility
+            if (javaTarget != null) {
+                val normalized = if (javaTarget == "1.8") "8" else javaTarget
+                val target = org.jetbrains.kotlin.gradle.dsl.JvmTarget.fromTarget(normalized)
+                tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile::class.java).configureEach {
+                    compilerOptions {
+                        jvmTarget.set(target)
+                    }
+                }
+            }
+        }
+    }
 }

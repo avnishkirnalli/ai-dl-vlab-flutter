@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../data/models.dart';
@@ -41,6 +42,14 @@ class _QuizViewState extends State<QuizView> {
     _start();
   }
 
+  @override
+  void didUpdateWidget(covariant QuizView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!listEquals(oldWidget.questions, widget.questions) || oldWidget.title != widget.title) {
+      _start();
+    }
+  }
+
   void _start() {
     final r = math.Random();
     items = [
@@ -75,6 +84,29 @@ class _QuizViewState extends State<QuizView> {
 
   @override
   Widget build(BuildContext context) {
+    if (items.isEmpty) {
+      return AppCard(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.quiz_outlined, size: 42, color: AppColors.muted),
+            const SizedBox(height: 12),
+            Text(
+              '${widget.title} questions coming soon',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'Use the Skip button below to continue through the remaining lab steps.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: AppColors.muted, height: 1.4),
+            ),
+          ],
+        ),
+      );
+    }
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 300),
       transitionBuilder: (c, a) => FadeTransition(
@@ -102,10 +134,14 @@ class _QuizViewState extends State<QuizView> {
               '${index + 1}/${items.length}',
               style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: AppColors.maroon),
             ),
+            const SizedBox(width: 8),
             const Spacer(),
-            if (!widget.graded) const Pill('Not graded', color: AppColors.tip, icon: Icons.self_improvement_rounded),
+            if (!widget.graded)
+              const Flexible(child: Pill('Not graded', color: AppColors.tip, icon: Icons.self_improvement_rounded)),
             if (widget.graded && widget.bestScore != null)
-              Pill('Best ${widget.bestScore}/${items.length}', color: AppColors.gold, icon: Icons.emoji_events_rounded),
+              Flexible(
+                child: Pill('Best ${widget.bestScore}/${items.length}', color: AppColors.gold, icon: Icons.emoji_events_rounded),
+              ),
           ],
         ),
         const SizedBox(height: 10),
@@ -153,9 +189,11 @@ class _QuizViewState extends State<QuizView> {
                             color: correct ? AppColors.right : AppColors.wrong,
                           ),
                           const SizedBox(width: 8),
-                          Text(
-                            correct ? 'Correct! Why:' : 'Not quite. Here\'s why:',
-                            style: TextStyle(fontWeight: FontWeight.w800, color: correct ? AppColors.right : AppColors.wrong),
+                          Expanded(
+                            child: Text(
+                              correct ? 'Correct! Why:' : 'Not quite. Here\'s why:',
+                              style: TextStyle(fontWeight: FontWeight.w800, color: correct ? AppColors.right : AppColors.wrong),
+                            ),
                           ),
                         ],
                       ),

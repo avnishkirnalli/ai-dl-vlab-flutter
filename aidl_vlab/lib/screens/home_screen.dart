@@ -17,6 +17,7 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
+    final textScale = math.max(1.0, MediaQuery.textScalerOf(context).scale(12.0) / 12.0);
     final cont = state.continueExperiment;
     final byte = dailyBytes[DateTime.now().day % dailyBytes.length];
     final hour = DateTime.now().hour;
@@ -47,15 +48,20 @@ class HomeScreen extends StatelessWidget {
                         children: [
                           const Icon(Icons.local_fire_department_rounded, color: Color(0xFFF4511E), size: 18),
                           const SizedBox(width: 4),
-                          Text(
-                            '${state.streak}-day streak · keep going!',
-                            style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.muted),
+                          Expanded(
+                            child: Text(
+                              '${state.streak}-day streak · keep going!',
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.muted),
+                            ),
                           ),
                         ],
                       ),
                     ],
                   ),
                 ),
+                const SizedBox(width: 12),
                 _Avatar(name: state.userName),
               ],
             ),
@@ -75,7 +81,7 @@ class HomeScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
             child: Row(
               children: [
-                _Stat('13', 'Experiments', Icons.science_rounded, AppColors.maroon),
+                _Stat('${experiments.length}', 'Experiments', Icons.science_rounded, AppColors.maroon),
                 const SizedBox(width: 10),
                 _Stat('100+', 'Questions', Icons.quiz_rounded, AppColors.tip),
                 const SizedBox(width: 10),
@@ -88,20 +94,20 @@ class HomeScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Column(
               children: [
-                for (final (slug, due, i) in [('kmeans', 'Due Fri', 0), ('svm', 'Due Fri', 1)])
+                for (final (code, due, i) in [('MA-1', 'Due Fri', 0), ('ST-1', 'Due Fri', 1)])
                   Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: FadeSlideIn(
                       index: i + 1,
-                      child: _AssignedTile(exp: experimentBySlug[slug]!, due: due),
+                      child: _AssignedTile(exp: experimentByCode[code]!, due: due),
                     ),
                   ),
               ],
             ),
           ),
-          SectionHeader('Learning paths', action: 'All labs', onAction: () => AppShell.switchTab(context, 1)),
+          SectionHeader('Learning stages', action: 'All labs', onAction: () => AppShell.switchTab(context, 1)),
           SizedBox(
-            height: 240,
+            height: 252 + (textScale - 1.0) * 76,
             child: ListView.separated(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               scrollDirection: Axis.horizontal,
@@ -109,7 +115,7 @@ class HomeScreen extends StatelessWidget {
               separatorBuilder: (_, _) => const SizedBox(width: 12),
               itemBuilder: (context, i) => FadeSlideIn(
                 index: i,
-                child: _PathCard(path: learningPaths[i]),
+                child: _PathCard(path: learningPaths[i], stageNumber: i + 1),
               ),
             ),
           ),
@@ -122,14 +128,14 @@ class HomeScreen extends StatelessWidget {
           const _SevenSteps(),
           SectionHeader('Popular experiments', action: 'Browse', onAction: () => AppShell.switchTab(context, 1)),
           SizedBox(
-            height: 220,
+            height: 220 + (textScale - 1.0) * 80,
             child: ListView.separated(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               scrollDirection: Axis.horizontal,
               itemCount: 5,
               separatorBuilder: (_, _) => const SizedBox(width: 12),
               itemBuilder: (context, i) {
-                final e = experimentBySlug[['cnn', 'yolo', 'kmeans', 'backpropagation', 'posenet'][i]]!;
+                final e = experimentByCode[['MA-1', 'ST-3', 'SC-4', 'DL-5', 'DL-7'][i]]!;
                 return _PopularCard(exp: e);
               },
             ),
@@ -159,7 +165,7 @@ class _Avatar extends StatelessWidget {
           ),
           alignment: Alignment.center,
           child: Text(
-            name[0],
+            name.isEmpty ? '?' : name[0].toUpperCase(),
             style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 20),
           ),
         ),
@@ -204,7 +210,7 @@ class _ContinueCardState extends State<_ContinueCard> with SingleTickerProviderS
     return Pressable(
       onTap: () => openExperiment(context, widget.exp, step: p.lastStep),
       child: Container(
-        height: 172,
+        constraints: const BoxConstraints(minHeight: 172),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(24),
           gradient: const LinearGradient(
@@ -223,51 +229,57 @@ class _ContinueCardState extends State<_ContinueCard> with SingleTickerProviderS
                 builder: (_, _) => CustomPaint(painter: _NeuralBgPainter(_c.value)),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(6)),
-                    child: const Text(
-                      'CONTINUE',
-                      style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.2),
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 172),
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(6)),
+                      child: const Text(
+                        'CONTINUE',
+                        style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.2),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    '${widget.exp.shortTitle} · ${p.lastStep.label}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w800),
-                  ),
-                  Text(
-                    'Step ${p.lastStep.index + 1} of 7 · ${widget.exp.minutes} min lab',
-                    style: const TextStyle(color: Colors.white70, fontSize: 13.5),
-                  ),
-                  const Spacer(),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: AnimatedBar(value: p.fraction, color: AppColors.gold, track: Colors.white24, height: 9),
-                      ),
-                      const SizedBox(width: 12),
-                      Text(
-                        '${(p.fraction * 100).round()}%',
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
-                      ),
-                      const SizedBox(width: 12),
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                        child: const Icon(Icons.play_arrow_rounded, color: AppColors.maroon, size: 26),
-                      ),
-                    ],
-                  ),
-                ],
+                    const SizedBox(height: 10),
+                    Text(
+                      '${widget.exp.shortTitle} · ${p.lastStep.label}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w800),
+                    ),
+                    Text(
+                      'Step ${p.lastStep.index + 1} of 7 · ${widget.exp.minutes} min lab',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white70, fontSize: 13.5),
+                    ),
+                    const SizedBox(height: 18),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: AnimatedBar(value: p.fraction, color: AppColors.gold, track: Colors.white24, height: 9),
+                        ),
+                        const SizedBox(width: 12),
+                        Text(
+                          '${(p.fraction * 100).round()}%',
+                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
+                        ),
+                        const SizedBox(width: 12),
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                          child: const Icon(Icons.play_arrow_rounded, color: AppColors.maroon, size: 26),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
@@ -311,27 +323,28 @@ class _StartCard extends StatelessWidget {
   const _StartCard({required this.onTap});
   @override
   Widget build(BuildContext context) {
+    final first = experiments.first;
     return AppCard(
       onTap: onTap,
       color: AppColors.maroon,
       border: Border.all(color: AppColors.maroon),
       padding: const EdgeInsets.all(20),
-      child: const Row(
+      child: Row(
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                const Text(
                   'Start your first experiment',
                   style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800),
                 ),
-                SizedBox(height: 4),
-                Text('Linear Regression · 20 min', style: TextStyle(color: Colors.white70)),
+                const SizedBox(height: 4),
+                Text('${first.shortTitle} · ${first.minutes} min', style: const TextStyle(color: Colors.white70)),
               ],
             ),
           ),
-          Icon(Icons.arrow_forward_rounded, color: Colors.white),
+          const Icon(Icons.arrow_forward_rounded, color: Colors.white),
         ],
       ),
     );
@@ -403,12 +416,20 @@ class _AssignedTile extends StatelessWidget {
                       due,
                       style: const TextStyle(color: AppColors.wrong, fontSize: 12.5, fontWeight: FontWeight.w700),
                     ),
-                    const Text('  ·  Pass score 60%', style: TextStyle(color: AppColors.muted, fontSize: 12.5)),
+                    const Flexible(
+                      child: Text(
+                        '  ·  Pass score 60%',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: AppColors.muted, fontSize: 12.5),
+                      ),
+                    ),
                   ],
                 ),
               ],
             ),
           ),
+          const SizedBox(width: 8),
           ProgressRing(
             value: p.fraction,
             size: 38,
@@ -423,10 +444,12 @@ class _AssignedTile extends StatelessWidget {
 
 class _PathCard extends StatelessWidget {
   final LearningPath path;
-  const _PathCard({required this.path});
+  final int stageNumber;
+  const _PathCard({required this.path, required this.stageNumber});
   @override
   Widget build(BuildContext context) {
     final prog = AppScope.of(context).pathProgress(path);
+    final dotSize = path.slugs.length > 8 ? 8.0 : 12.0;
     return Pressable(
       onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => PathScreen(path: path))),
       child: Container(
@@ -459,21 +482,40 @@ class _PathCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 12),
-            Text(path.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+            Text(
+              'STAGE $stageNumber',
+              style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: 1.0, color: path.color),
+            ),
             const SizedBox(height: 2),
-            Text(path.blurb, maxLines: 2, style: const TextStyle(color: AppColors.muted, fontSize: 12.5, height: 1.3)),
+            Text(
+              path.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+            ),
+            const SizedBox(height: 2),
+            Flexible(
+              child: Text(
+                path.blurb,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: AppColors.muted, fontSize: 12.5, height: 1.3),
+              ),
+            ),
             const Spacer(),
             Row(
               children: [
                 for (var i = 0; i < path.slugs.length; i++) ...[
                   if (i > 0) Expanded(child: Container(height: 2, color: AppColors.line)),
-                  _Dot(done: AppScope.of(context).of(path.slugs[i]).completed, color: path.color),
+                  _Dot(done: AppScope.of(context).of(path.slugs[i]).completed, color: path.color, size: dotSize),
                 ],
               ],
             ),
             const SizedBox(height: 6),
             Text(
               '${path.slugs.length} labs · ${path.level}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontSize: 11.5, color: AppColors.muted, fontWeight: FontWeight.w600),
             ),
           ],
@@ -486,15 +528,16 @@ class _PathCard extends StatelessWidget {
 class _Dot extends StatelessWidget {
   final bool done;
   final Color color;
-  const _Dot({required this.done, required this.color});
+  final double size;
+  const _Dot({required this.done, required this.color, this.size = 12});
   @override
   Widget build(BuildContext context) => Container(
-    width: 12,
-    height: 12,
+    width: size,
+    height: size,
     decoration: BoxDecoration(
       shape: BoxShape.circle,
       color: done ? color : Colors.white,
-      border: Border.all(color: done ? color : AppColors.line, width: 2),
+      border: Border.all(color: done ? color : AppColors.line, width: size < 10 ? 1.5 : 2),
     ),
   );
 }
@@ -543,8 +586,9 @@ class _SevenSteps extends StatelessWidget {
   const _SevenSteps();
   @override
   Widget build(BuildContext context) {
+    final textScale = math.max(1.0, MediaQuery.textScalerOf(context).scale(12.0) / 12.0);
     return SizedBox(
-      height: 106,
+      height: 112 + (textScale - 1.0) * 40,
       child: ListView.separated(
         padding: const EdgeInsets.symmetric(horizontal: 20),
         scrollDirection: Axis.horizontal,
@@ -554,7 +598,7 @@ class _SevenSteps extends StatelessWidget {
           final s = LabStep.values[i];
           final hl = s == LabStep.simulation;
           return Container(
-            width: 96,
+            width: 108,
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
               color: hl ? AppColors.maroon : Colors.white,
@@ -575,6 +619,8 @@ class _SevenSteps extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                   s.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5, color: hl ? Colors.white : AppColors.maroon),
                 ),
                 Text(
@@ -623,30 +669,39 @@ class _PopularCard extends StatelessWidget {
                     padding: const EdgeInsets.all(12),
                     child: Icon(exp.icon, color: Colors.white, size: 30),
                   ),
-                  if (exp.usesCamera)
-                    const Positioned(right: 10, top: 10, child: Icon(Icons.photo_camera_rounded, color: Colors.white, size: 18)),
                 ],
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    exp.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(exp.tagline, maxLines: 2, style: const TextStyle(fontSize: 12, color: AppColors.muted, height: 1.3)),
-                  const SizedBox(height: 6),
-                  Text(
-                    '${exp.minutes} min · ${exp.level}',
-                    style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.maroon),
-                  ),
-                ],
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      exp.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: FontWeight.w800),
+                    ),
+                    const SizedBox(height: 2),
+                    Expanded(
+                      child: Text(
+                        exp.tagline,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 12, color: AppColors.muted, height: 1.3),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      '${exp.minutes} min · ${exp.level}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.maroon),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],

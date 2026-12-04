@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../data/experiments.dart';
@@ -6,6 +8,7 @@ import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import 'experiment_screen.dart';
+import 'path_screen.dart';
 
 class ProgressScreen extends StatelessWidget {
   const ProgressScreen({super.key});
@@ -13,7 +16,8 @@ class ProgressScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
-    final overall = s.stepsDone / (experiments.length * 7);
+    final textScale = math.max(1.0, MediaQuery.textScalerOf(context).scale(12.0) / 12.0);
+    final overall = experiments.isEmpty ? 0.0 : s.stepsDone / (experiments.length * 7);
     final badges = s.badges;
     final earned = badges.where((b) => b.earned).length;
     // dummy weekly activity (minutes); today = last
@@ -36,12 +40,26 @@ class ProgressScreen extends StatelessWidget {
                   value: overall,
                   size: 108,
                   stroke: 11,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text('${(overall * 100).round()}%', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
-                      const Text('overall', style: TextStyle(color: AppColors.muted, fontSize: 12)),
-                    ],
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            '${(overall * 100).round()}%',
+                            maxLines: 1,
+                            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900),
+                          ),
+                          const Text(
+                            'overall',
+                            maxLines: 1,
+                            style: TextStyle(color: AppColors.muted, fontSize: 12),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 18),
@@ -66,17 +84,26 @@ class ProgressScreen extends StatelessWidget {
               children: [
                 const Row(
                   children: [
-                    Text('This week', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-                    Spacer(),
+                    Expanded(
+                      child: Text(
+                        'This week',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                      ),
+                    ),
+                    SizedBox(width: 8),
                     Text(
                       '195 min',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.maroon),
                     ),
                   ],
                 ),
                 const SizedBox(height: 14),
                 SizedBox(
-                  height: 116,
+                  height: 128 + (textScale - 1.0) * 40,
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
@@ -87,31 +114,45 @@ class ProgressScreen extends StatelessWidget {
                             children: [
                               Text(
                                 week[i] == 0 ? '' : '${week[i]}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(fontSize: 10.5, color: AppColors.muted, fontWeight: FontWeight.w700),
                               ),
                               const SizedBox(height: 4),
-                              TweenAnimationBuilder<double>(
-                                tween: Tween(begin: 0, end: week[i] / 60),
-                                duration: Duration(milliseconds: 600 + i * 80),
-                                curve: Curves.easeOutCubic,
-                                builder: (_, v, _) => Container(
-                                  height: 4 + 68 * v,
-                                  margin: const EdgeInsets.symmetric(horizontal: 7),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(8),
-                                    gradient: LinearGradient(
-                                      begin: Alignment.bottomCenter,
-                                      end: Alignment.topCenter,
-                                      colors: i == today
-                                          ? [AppColors.maroon, AppColors.maroonLight]
-                                          : [AppColors.blush, const Color(0xFFF4C7C3)],
-                                    ),
-                                  ),
+                              Expanded(
+                                child: LayoutBuilder(
+                                  builder: (_, constraints) {
+                                    final barScale = math.min(1.0, math.max(4.0, constraints.maxHeight) / 72.0);
+                                    return Align(
+                                      alignment: Alignment.bottomCenter,
+                                      child: TweenAnimationBuilder<double>(
+                                        tween: Tween(begin: 0, end: week[i] / 60),
+                                        duration: Duration(milliseconds: 600 + i * 80),
+                                        curve: Curves.easeOutCubic,
+                                        builder: (_, v, _) => Container(
+                                          height: (4 + 68 * v) * barScale,
+                                          margin: const EdgeInsets.symmetric(horizontal: 7),
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(8),
+                                            gradient: LinearGradient(
+                                              begin: Alignment.bottomCenter,
+                                              end: Alignment.topCenter,
+                                              colors: i == today
+                                                  ? [AppColors.maroon, AppColors.maroonLight]
+                                                  : [AppColors.blush, const Color(0xFFF4C7C3)],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  },
                                 ),
                               ),
                               const SizedBox(height: 6),
                               Text(
                                 days[i],
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   fontWeight: i == today ? FontWeight.w900 : FontWeight.w600,
                                   color: i == today ? AppColors.maroon : AppColors.muted,
@@ -126,11 +167,12 @@ class ProgressScreen extends StatelessWidget {
               ],
             ),
           ),
-          const SectionHeaderInline('Learning paths'),
-          for (final p in learningPaths)
+          const SectionHeaderInline('Learning stages'),
+          for (final (i, p) in learningPaths.indexed)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: AppCard(
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => PathScreen(path: p))),
                 padding: const EdgeInsets.all(14),
                 child: Row(
                   children: [
@@ -143,7 +185,7 @@ class ProgressScreen extends StatelessWidget {
                           Row(
                             children: [
                               Expanded(
-                                child: Text(p.name, style: const TextStyle(fontWeight: FontWeight.w800)),
+                                child: Text('Stage ${i + 1}: ${p.name}', style: const TextStyle(fontWeight: FontWeight.w800)),
                               ),
                               Text(
                                 '${(s.pathProgress(p) * 100).round()}%',
@@ -161,14 +203,17 @@ class ProgressScreen extends StatelessWidget {
               ),
             ),
           SectionHeaderInline('Badges', trailing: '$earned / ${badges.length}'),
-          GridView.count(
-            crossAxisCount: 4,
+          GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 10,
-            childAspectRatio: 0.72,
-            children: [for (final b in badges) _BadgeTile(b)],
+            itemCount: badges.length,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 4,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 10,
+              mainAxisExtent: 116.0 + (textScale - 1.0) * 44.0,
+            ),
+            itemBuilder: (_, i) => _BadgeTile(badges[i]),
           ),
           const SectionHeaderInline('Certificates'),
           for (final p in learningPaths) _CertificateTile(path: p, progress: s.pathProgress(p)),
@@ -179,17 +224,24 @@ class ProgressScreen extends StatelessWidget {
               type: MaterialType.transparency,
               child: Column(
                 children: [
-                  for (final e in experiments.where((e) => s.of(e.slug).started))
-                    ListTile(
-                      onTap: () => openExperiment(context, e),
-                      leading: ExperimentThumb(e, size: 38),
-                      title: Text(e.shortTitle, style: const TextStyle(fontWeight: FontWeight.w700)),
-                      subtitle: Text('${s.of(e.slug).done.length}/7 steps · ${s.of(e.slug).attempts} attempt(s)'),
-                      trailing: Text(
-                        s.of(e.slug).bestPost == null ? '—' : '${s.of(e.slug).bestPost}/${e.postTest.length}',
-                        style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: AppColors.maroon),
-                      ),
+                  for (final e in experiments.where((e) => s.of(e.slug).started)) ...[
+                    Builder(
+                      builder: (_) {
+                        final p = s.of(e.slug);
+                        final best = p.bestPost;
+                        return ListTile(
+                          onTap: () => openExperiment(context, e),
+                          leading: ExperimentThumb(e, size: 38),
+                          title: Text(e.shortTitle, style: const TextStyle(fontWeight: FontWeight.w700)),
+                          subtitle: Text('${p.done.length}/7 steps · ${p.attempts} attempt(s)'),
+                          trailing: Text(
+                            best == null || e.postTest.isEmpty ? '—' : '$best/${e.postTest.length}',
+                            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: AppColors.maroon),
+                          ),
+                        );
+                      },
                     ),
+                  ],
                   if (experiments.every((e) => !s.of(e.slug).started))
                     const Padding(
                       padding: EdgeInsets.all(20),
@@ -255,8 +307,9 @@ class _BadgeTile extends StatelessWidget {
       triggerMode: TooltipTriggerMode.tap,
       child: Column(
         children: [
-          AspectRatio(
-            aspectRatio: 1,
+          SizedBox(
+            width: 56,
+            height: 56,
             child: Container(
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
@@ -275,18 +328,21 @@ class _BadgeTile extends StatelessWidget {
               child: Stack(
                 alignment: Alignment.center,
                 children: [
-                  Icon(b.icon, color: b.earned ? Colors.white : AppColors.muted.withValues(alpha: 0.5), size: 28),
-                  if (!b.earned) const Positioned(right: 6, bottom: 6, child: Icon(Icons.lock_rounded, size: 14, color: AppColors.muted)),
+                  Icon(b.icon, color: b.earned ? Colors.white : AppColors.muted.withValues(alpha: 0.5), size: 26),
+                  if (!b.earned) const Positioned(right: 4, bottom: 4, child: Icon(Icons.lock_rounded, size: 13, color: AppColors.muted)),
                 ],
               ),
             ),
           ),
           const SizedBox(height: 6),
-          Text(
-            b.name,
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: b.earned ? AppColors.ink : AppColors.muted),
+          Expanded(
+            child: Text(
+              b.name,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: b.earned ? AppColors.ink : AppColors.muted),
+            ),
           ),
         ],
       ),
