@@ -7,16 +7,16 @@
 
 ## 1. Build & Test Health
 - `flutter analyze` → **0 issues**
-- Per-lab suites (`test/ma1_test.dart`–`ma5_test.dart`, `test/ai2_test.dart`–`ai3_test.dart`) → **38/38 passing** (math parity, curriculum wiring, and `320x568` / `412x915` responsive layout tests)
-- *(Note: Shared `test/catalog_and_state_test.dart` still asserts the baseline `21 live` status-flag count from before `AI-2`/`AI-3` were enabled and is left untouched for stage isolation.)*
+- Per-lab suites (`test/ma1_test.dart`–`ma5_test.dart`, `test/ai2_test.dart`–`ai4_test.dart`) → **45/45 passing** (math parity, curriculum wiring, and `320x568` / `412x915` responsive layout tests)
+- *(Note: Shared `test/catalog_and_state_test.dart` still asserts the baseline `21 live` status-flag count from before `AI-2`/`AI-3`/`AI-4` were enabled and is left untouched for stage isolation.)*
 - **Future E2E specs:** Relocated to `planned_e2e_tests/` (contains Tier 1–4 tests for website simulations and 5+10 MCQs).
 
 ---
 
 ## 2. What Is Currently Implemented
-- **7 / 47 Interactive Experiments (Simulation + Theory + Procedure + 5 Pre-test + 10 Post-test + References + Unit/Widget Tests):**
+- **8 / 47 Interactive Experiments (Simulation + Theory + Procedure + 5 Pre-test + 10 Post-test + References + Unit/Widget Tests):**
   - **Mathematics (`MA-1`–`MA-5`):** `MA-1`, `MA-2`, `MA-3`, `MA-4`, `MA-5`
-  - **Artificial Intelligence (`AI-2`, `AI-3`):** `AI-2`, `AI-3`
+  - **Artificial Intelligence (`AI-2`–`AI-4`):** `AI-2`, `AI-3`, `AI-4`
 - **6-Stage, 47-Experiment Curriculum & DAG:**
   - All 47 experiments (`MA-1..6`, `ST-1..9`, `SC-1..6`, `ML-1..11`, `DL-1..7`, `AI-1..8`) exist as independent files under `aidl_vlab/lib/experiments/<stage>/` with codes, levels, `aim`, `outcomes`, `glossary` (4 terms each), `prerequisites`, and `unlocks`.
 - **UI & Navigation:**
@@ -34,8 +34,8 @@
 ---
 
 ## 3. What Is Currently Placeholder / Pending
-- **Simulations & Curriculum:** **40 / 47** experiments still have `simulationBuilder: null` and empty `theory`, `procedure`, `preTest`, `postTest`, and `references` (UI displays `"Coming Soon"` placeholders).
-  - Note: `ST-1..8`, `SC-2`, `SC-4`, and `DL-1..7` carry target `simStatus: live`/`precomputed` flags for pending builds, while `MA-6`, `ST-9`, `SC-1`, `SC-3`, `SC-5`, `SC-6`, `ML-1..11`, `AI-1`, and `AI-4..8` carry `simStatus: comingSoon`.
+- **Simulations & Curriculum:** **39 / 47** experiments still have `simulationBuilder: null` and empty `theory`, `procedure`, `preTest`, `postTest`, and `references` (UI displays `"Coming Soon"` placeholders).
+  - Note: `ST-1..8`, `SC-2`, `SC-4`, and `DL-1..7` carry target `simStatus: live`/`precomputed` flags for pending builds, while `MA-6`, `ST-9`, `SC-1`, `SC-3`, `SC-5`, `SC-6`, `ML-1..11`, `AI-1`, and `AI-5..8` carry `simStatus: comingSoon`.
 - **Backend / Auth / Exports:** Student profile (`Priya`), assignments, weekly activity chart, PDF export, share, and feedback submission are local/demo-only.
 - **Website AI-7 Note:** On `AI-DL-Virtual-Lab` (`complete-project`), `AI-7` is *Pose Estimation with PoseNet* (currently blocked from `next build` by missing direct `@tensorflow/tfjs-core`, `@tensorflow/tfjs-backend-cpu`, `@tensorflow/tfjs-backend-webgl` dependencies in `package.json`), whereas Flutter's `AI-7` is *Propositional Logic and Bayesian Belief Networks*.
 
@@ -50,8 +50,8 @@
 | **3. Soft Computing** | `lib/experiments/sc/` | 6 | **0** | **2** (`SC-2` / web `dl1`, `SC-4` / web `dl2`) | **4** (`SC-1`, `SC-3`, `SC-5`, `SC-6`) |
 | **4. Machine Learning** | `lib/experiments/ml/` | 11 | **0** | **11** (`ML-1`..`ML-11` / web `ml1`–`ml11`) | **0** |
 | **5. Deep Learning** | `lib/experiments/dl/` | 7 | **0** | **7** (`DL-1`..`DL-7` / web `dl3`–`dl9`) | **0** |
-| **6. Artificial Intelligence** | `lib/experiments/ai/` | 8 | **2** (`AI-2`, `AI-3`) | **1** (`AI-4` / web `ai4`; web also has broken `ai7` PoseNet) | **5** (`AI-1`, `AI-5`, `AI-6`, `AI-7`, `AI-8`) |
-| **Total** | | **47** | **7** | **29** | **11** |
+| **6. Artificial Intelligence** | `lib/experiments/ai/` | 8 | **3** (`AI-2`, `AI-3`, `AI-4`) | **0** *(web also has broken `ai7` PoseNet)* | **5** (`AI-1`, `AI-5`, `AI-6`, `AI-7`, `AI-8`) |
+| **Total** | | **47** | **8** | **28** | **11** |
 
 ---
 
@@ -108,11 +108,11 @@ Legend: ✅ = Implemented (live simulation, full theory/procedure/5+10 MCQs/refe
 - [ ] ⏳ **DL-6** — Inception-ResNet Feature Visualization *(not implemented yet; website `dl8` precomputed)*
 - [ ] ⏳ **DL-7** — Transformer Attention Mechanism Visualizer *(not implemented yet; website `dl9` TFLite)*
 
-### Stage 6: Artificial Intelligence (`lib/experiments/ai/`) — 2 / 8 Implemented
+### Stage 6: Artificial Intelligence (`lib/experiments/ai/`) — 3 / 8 Implemented
 - [ ] ⏳ **AI-1** — Search Algorithms Visualizer: BFS, DFS and A* *(not implemented yet; Coming Soon on website)*
 - [x] ✅ **AI-2** — Constraint Satisfaction Problems *(live sim + curriculum + `test/ai2_test.dart`)*
 - [x] ✅ **AI-3** — Fuzzy Logic Simulator *(live sim + curriculum + `test/ai3_test.dart`)*
-- [ ] ⏳ **AI-4** — Genetic Algorithm and Traveling Salesperson Problem *(not implemented yet; website `ai4`)*
+- [x] ✅ **AI-4** — Genetic Algorithm and Traveling Salesperson Problem *(live sim + curriculum + `test/ai4_test.dart`)*
 - [ ] ⏳ **AI-5** — Reinforcement Learning: Q-learning Gridworld *(not implemented yet; Coming Soon on website)*
 - [ ] ⏳ **AI-6** — Adversarial Search: Minimax and Alpha-Beta Pruning *(not implemented yet; not on website)*
 - [ ] ⏳ **AI-7** — Propositional Logic and Bayesian Belief Networks *(not implemented yet; website `ai7` is PoseNet)*
