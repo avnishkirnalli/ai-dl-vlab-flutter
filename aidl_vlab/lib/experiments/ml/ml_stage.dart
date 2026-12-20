@@ -1,15 +1,15 @@
 import '../../data/models.dart';
 import 'ml_1_decision_tree_visualization_and_overfitting.dart';
-import 'ml_2_model_evaluation_and_cross_validation.dart';
-import 'ml_3_principal_component_analysis.dart';
-import 'ml_4_missing_data_imputation.dart';
-import 'ml_5_anomaly_detection.dart';
-import 'ml_6_ensemble_learning.dart';
-import 'ml_7_linear_and_regularized_regression.dart';
-import 'ml_8_logistic_regression_and_k_nearest_neighbors.dart';
+import 'ml_2_k_nearest_neighbors.dart';
+import 'ml_3_k_means_clustering.dart';
+import 'ml_4_model_evaluation_and_cross_validation.dart';
+import 'ml_5_principal_component_analysis.dart';
+import 'ml_6_missing_data_imputation.dart';
+import 'ml_7_anomaly_detection.dart';
+import 'ml_8_logistic_regression.dart';
 import 'ml_9_support_vector_machines_and_kernel_methods.dart';
-import 'ml_10_unsupervised_clustering_k_means_dbscan_and_gmm.dart';
-import 'ml_11_gradient_boosting_and_feature_engineering.dart';
+import 'ml_10_random_forest.dart';
+import 'ml_11_ensemble_learning.dart';
 
 const List<Experiment> mlExperiments = [
   ml1Experiment,
