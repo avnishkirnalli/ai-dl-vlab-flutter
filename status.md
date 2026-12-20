@@ -7,16 +7,17 @@
 
 ## 1. Build & Test Health
 - `flutter analyze` → **0 issues**
-- Per-lab suites (`test/ma1_test.dart`–`ma5_test.dart`, `test/ai2_test.dart`–`ai4_test.dart`, `test/st1_test.dart`–`st8_test.dart`) → **104/104 passing** (math parity, curriculum wiring, and `320x568` / `412x915` responsive layout tests)
+- Per-lab suites (`test/ma1_test.dart`–`ma5_test.dart`, `test/st1_test.dart`–`st8_test.dart`, `test/sc1_test.dart`–`sc6_test.dart`, `test/ai2_test.dart`–`ai4_test.dart`) → **138/138 passing** (math parity, curriculum wiring, and `320x568` / `412x915` responsive layout tests)
 - *(Note: Shared `test/catalog_and_state_test.dart` still asserts the baseline `21 live` status-flag count from before `AI-2`/`AI-3`/`AI-4` were enabled and is left untouched for stage isolation.)*
 - **Future E2E specs:** Relocated to `planned_e2e_tests/` (contains Tier 1–4 tests for website simulations and 5+10 MCQs).
 
 ---
 
 ## 2. What Is Currently Implemented
-- **16 / 47 Interactive Experiments (Simulation + Theory + Procedure + 5 Pre-test + 10 Post-test + References + Unit/Widget Tests):**
+- **22 / 47 Interactive Experiments (Simulation + Theory + Procedure + 5 Pre-test + 10 Post-test + References + Unit/Widget Tests):**
   - **Mathematics (`MA-1`–`MA-5`):** `MA-1`, `MA-2`, `MA-3`, `MA-4`, `MA-5`
   - **Statistics (`ST-1`–`ST-8`):** `ST-1`, `ST-2`, `ST-3`, `ST-4`, `ST-5`, `ST-6`, `ST-7`, `ST-8`
+  - **Soft Computing (`SC-1`–`SC-6`):** `SC-1`, `SC-2`, `SC-3`, `SC-4`, `SC-5`, `SC-6` *(aligned to website `sc1`–`sc6` @ `bb3cbd8`)*
   - **Artificial Intelligence (`AI-2`–`AI-4`):** `AI-2`, `AI-3`, `AI-4`
 - **6-Stage, 47-Experiment Curriculum & DAG:**
   - All 47 experiments (`MA-1..6`, `ST-1..9`, `SC-1..6`, `ML-1..11`, `DL-1..7`, `AI-1..8`) exist as independent files under `aidl_vlab/lib/experiments/<stage>/` with codes, levels, `aim`, `outcomes`, `glossary` (4 terms each), `prerequisites`, and `unlocks`.
@@ -35,8 +36,8 @@
 ---
 
 ## 3. What Is Currently Placeholder / Pending
-- **Simulations & Curriculum:** **31 / 47** experiments still have `simulationBuilder: null` and empty `theory`, `procedure`, `preTest`, `postTest`, and `references` (UI displays `"Coming Soon"` placeholders).
-  - Note: `SC-2`, `SC-4`, and `DL-1..7` carry target `simStatus: live`/`precomputed` flags for pending builds, while `MA-6`, `ST-9`, `SC-1`, `SC-3`, `SC-5`, `SC-6`, `ML-1..11`, `AI-1`, and `AI-5..8` carry `simStatus: comingSoon`.
+- **Simulations & Curriculum:** **25 / 47** experiments still have `simulationBuilder: null` and empty `theory`, `procedure`, `preTest`, `postTest`, and `references` (UI displays `"Coming Soon"` placeholders).
+  - Note: `DL-1..7` carry target `simStatus: live`/`precomputed` flags for pending builds, while `MA-6`, `ST-9`, `ML-1..11`, `AI-1`, and `AI-5..8` carry `simStatus: comingSoon`.
 - **Backend / Auth / Exports:** Student profile (`Priya`), assignments, weekly activity chart, PDF export, share, and feedback submission are local/demo-only.
 - **Website AI-7 Note:** On `AI-DL-Virtual-Lab` (`complete-project`), `AI-7` is *Pose Estimation with PoseNet* (currently blocked from `next build` by missing direct `@tensorflow/tfjs-core`, `@tensorflow/tfjs-backend-cpu`, `@tensorflow/tfjs-backend-webgl` dependencies in `package.json`), whereas Flutter's `AI-7` is *Propositional Logic and Bayesian Belief Networks*.
 
@@ -48,11 +49,11 @@
 | :--- | :--- | :---: | :---: | :--- | :--- |
 | **1. Mathematics** | `lib/experiments/ma/` | 6 | **5** (`MA-1`..`MA-5`) | **0** | **1** (`MA-6`) |
 | **2. Statistics** | `lib/experiments/st/` | 9 | **8** (`ST-1`..`ST-8`) | **0** | **1** (`ST-9`) |
-| **3. Soft Computing** | `lib/experiments/sc/` | 6 | **0** | **2** (`SC-2` / web `dl1`, `SC-4` / web `dl2`) | **4** (`SC-1`, `SC-3`, `SC-5`, `SC-6`) |
+| **3. Soft Computing** | `lib/experiments/sc/` | 6 | **6** (`SC-1`..`SC-6`) | **0** | **0** |
 | **4. Machine Learning** | `lib/experiments/ml/` | 11 | **0** | **11** (`ML-1`..`ML-11` / web `ml1`–`ml11`) | **0** |
 | **5. Deep Learning** | `lib/experiments/dl/` | 7 | **0** | **7** (`DL-1`..`DL-7` / web `dl3`–`dl9`) | **0** |
 | **6. Artificial Intelligence** | `lib/experiments/ai/` | 8 | **3** (`AI-2`, `AI-3`, `AI-4`) | **0** *(web also has broken `ai7` PoseNet)* | **5** (`AI-1`, `AI-5`, `AI-6`, `AI-7`, `AI-8`) |
-| **Total** | | **47** | **16** | **20** | **11** |
+| **Total** | | **47** | **22** | **18** | **7** |
 
 ---
 
@@ -79,13 +80,13 @@ Legend: ✅ = Implemented (live simulation, full theory/procedure/5+10 MCQs/refe
 - [x] ✅ **ST-8** — Time Series Analysis and Forecasting *(live sim + curriculum + `test/st8_test.dart`)*
 - [ ] ⏳ **ST-9** — Multivariate Covariance and Maximum Likelihood Estimation *(not implemented yet; not on website)*
 
-### Stage 3: Soft Computing (`lib/experiments/sc/`) — 0 / 6 Implemented
-- [ ] ⏳ **SC-1** — McCulloch-Pitts Neuron and Perceptron Learning *(not implemented yet; not on website)*
-- [ ] ⏳ **SC-2** — Activation Function Explorer *(not implemented yet; website `dl1`)*
-- [ ] ⏳ **SC-3** — Hebbian Learning and ADALINE Delta Rule *(not implemented yet; not on website)*
-- [ ] ⏳ **SC-4** — Neural Network Training and Backpropagation *(not implemented yet; website `dl2`)*
-- [ ] ⏳ **SC-5** — Kohonen Self-Organizing Maps and Competitive Learning *(not implemented yet; not on website)*
-- [ ] ⏳ **SC-6** — Swarm Intelligence and Neuro-Fuzzy Hybrid Systems *(not implemented yet; not on website)*
+### Stage 3: Soft Computing (`lib/experiments/sc/`) — 6 / 6 Implemented
+- [x] ✅ **SC-1** — McCulloch-Pitts Neuron and Perceptron Learning *(live sim + curriculum + `test/sc1_test.dart`)*
+- [x] ✅ **SC-2** — Activation Function Explorer *(live sim + curriculum + `test/sc2_test.dart`)*
+- [x] ✅ **SC-3** — Hebbian Learning and ADALINE Delta Rule *(live sim + curriculum + `test/sc3_test.dart`)*
+- [x] ✅ **SC-4** — Neural Network Training and Backpropagation *(live sim + curriculum + `test/sc4_test.dart`)*
+- [x] ✅ **SC-5** — Kohonen Self-Organizing Maps and Competitive Learning *(live sim + curriculum + `test/sc5_test.dart`)*
+- [x] ✅ **SC-6** — Hopfield Network and Bidirectional Associative Memory *(live sim + curriculum + `test/sc6_test.dart`; aligned to website `sc6`)*
 
 ### Stage 4: Machine Learning (`lib/experiments/ml/`) — 0 / 11 Implemented
 - [ ] ⏳ **ML-1** — Decision Tree Visualization and Overfitting *(not implemented yet; website `ml1`)*
