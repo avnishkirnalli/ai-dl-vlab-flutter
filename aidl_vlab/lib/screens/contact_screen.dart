@@ -114,6 +114,7 @@ class _ContactScreenState extends State<ContactScreen> {
                       keyboardType: TextInputType.emailAddress,
                       decoration: const InputDecoration(
                         labelText: 'Email address',
+                        hintText: 'xyz@spit.ac.in',
                         border: OutlineInputBorder(),
                       ),
                       validator: (v) {

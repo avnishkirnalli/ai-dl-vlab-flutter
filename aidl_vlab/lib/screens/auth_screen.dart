@@ -223,7 +223,7 @@ class _AuthScreenState extends State<AuthScreen> {
                         autofillHints: const [AutofillHints.email],
                         decoration: _inputDecoration(
                           label: 'Email',
-                          hint: 'you@example.com',
+                          hint: 'xyz@spit.ac.in',
                           icon: Icons.email_outlined,
                         ),
                         validator: (v) {
