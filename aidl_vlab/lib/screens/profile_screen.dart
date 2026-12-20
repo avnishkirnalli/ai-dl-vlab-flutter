@@ -5,8 +5,11 @@ import '../services/auth_service.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'about_screen.dart';
 import 'auth_screen.dart';
+import 'contact_screen.dart';
 import 'experiment_screen.dart';
+import 'team_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -337,23 +340,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ],
           ),
           _Group(
-            title: 'Help',
+            title: 'Info & Help',
             children: [
               ListTile(
                 leading: const Icon(Icons.info_outline_rounded, color: AppColors.maroon),
                 title: const Text('About AI-DL Virtual Lab', style: TextStyle(fontWeight: FontWeight.w700)),
-                onTap: () => showAboutDialog(
-                  context: context,
-                  applicationName: 'AI-DL Virtual Lab',
-                  applicationVersion: '0.1.0',
-                  applicationIcon: const Icon(Icons.science_rounded, color: AppColors.maroon, size: 40),
-                  children: const [Text('AIDL Virtual Lab Fellowship 2026 · Sardar Patel Institute of Technology, Mumbai.')],
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const AboutScreen()),
                 ),
               ),
               ListTile(
-                leading: const Icon(Icons.flag_outlined, color: AppColors.maroon),
-                title: const Text('Report a problem', style: TextStyle(fontWeight: FontWeight.w700)),
-                onTap: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Report form coming soon'))),
+                leading: const Icon(Icons.groups_outlined, color: AppColors.maroon),
+                title: const Text('Our Team', style: TextStyle(fontWeight: FontWeight.w700)),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const TeamScreen()),
+                ),
+              ),
+              ListTile(
+                leading: const Icon(Icons.feedback_outlined, color: AppColors.maroon),
+                title: const Text('Contact & Feedback', style: TextStyle(fontWeight: FontWeight.w700)),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const ContactScreen()),
+                ),
               ),
               ListTile(
                 leading: const Icon(Icons.restart_alt_rounded, color: AppColors.wrong),
