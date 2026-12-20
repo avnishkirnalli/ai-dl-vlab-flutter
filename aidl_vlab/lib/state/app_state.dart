@@ -66,6 +66,15 @@ class AppState extends ChangeNotifier {
   int streak = 7;
   SharedPreferences? _prefs;
 
+  void setUserName(String name) {
+    final trimmed = name.trim();
+    final next = trimmed.isEmpty ? 'Learner' : trimmed;
+    if (userName != next) {
+      userName = next;
+      notifyListeners();
+    }
+  }
+
   Future<void> load() async {
     try {
       _prefs = await SharedPreferences.getInstance();

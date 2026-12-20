@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../data/experiments.dart';
+import '../services/auth_service.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'auth_screen.dart';
 import 'experiment_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -16,10 +18,68 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool offline = true;
   bool reminders = true;
 
+  Future<void> _openAuth({bool register = false}) async {
+    await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => AuthScreen(initialRegister: register),
+      ),
+    );
+  }
+
+  Future<void> _editName(AuthService auth, String currentName) async {
+    final updated = await showDialog<String>(
+      context: context,
+      builder: (_) => _EditNameDialog(initialName: currentName),
+    );
+    if (updated == null || updated.isEmpty) return;
+
+    final ok = await auth.updateFullName(updated);
+    if (!mounted) return;
+    final msg = ok
+        ? 'Profile name updated.'
+        : (auth.errorMessage ?? 'Could not update profile name.');
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+  }
+
+  Future<void> _confirmSignOut(AuthService auth) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Sign out?'),
+        content: const Text(
+          'Your local lab progress will remain on this device.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(c, true),
+            child: const Text('Sign Out'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) {
+      await auth.signOut();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
+    final auth = AuthScope.maybeOf(context);
+    final profile = auth?.profile;
+    final isSignedIn = profile != null;
     final bookmarks = experiments.where((e) => s.of(e.slug).bookmarked).toList();
+
+    final displayName = isSignedIn ? profile.displayName : 'Guest Learner';
+    final initial = displayName.isEmpty ? '?' : displayName[0].toUpperCase();
+    final subtitle = isSignedIn
+        ? profile.email
+        : 'Sign in with your email to sync your profile';
+
     return SafeArea(
       bottom: false,
       child: ListView(
@@ -40,11 +100,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: Row(
               children: [
                 CircleAvatar(
-                  radius: 32,
+                  radius: 30,
                   backgroundColor: Colors.white,
                   child: Text(
-                    s.userName.isEmpty ? '?' : s.userName[0].toUpperCase(),
-                    style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: AppColors.maroon),
+                    initial,
+                    style: const TextStyle(
+                      fontSize: 25,
+                      fontWeight: FontWeight.w900,
+                      color: AppColors.maroon,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -52,25 +116,59 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        '${s.userName} Sharma',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              displayName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 19,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                          if (isSignedIn && auth != null)
+                            IconButton(
+                              tooltip: 'Edit name',
+                              visualDensity: VisualDensity.compact,
+                              onPressed: () => _editName(auth, profile.fullName),
+                              icon: const Icon(
+                                Icons.edit_outlined,
+                                color: Colors.white,
+                                size: 19,
+                              ),
+                            ),
+                        ],
                       ),
                       Text(
-                        'priya.sharma@spit.ac.in',
-                        maxLines: 1,
+                        subtitle,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: Colors.white.withValues(alpha: 0.8)),
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.85),
+                          fontSize: 13,
+                        ),
                       ),
-                      const SizedBox(height: 6),
-                      const Wrap(
+                      const SizedBox(height: 8),
+                      Wrap(
                         spacing: 6,
                         runSpacing: 6,
                         children: [
-                          Pill('Student', color: Colors.white, icon: Icons.school_rounded),
-                          Pill('TE Comps · Sem 5', color: Colors.white),
+                          if (isSignedIn)
+                            Pill(
+                              profile.roleLabel,
+                              color: Colors.white,
+                              icon: profile.roleIcon,
+                            )
+                          else
+                            const Pill(
+                              'Guest Mode',
+                              color: Colors.white,
+                              icon: Icons.person_outline_rounded,
+                            ),
                         ],
                       ),
                     ],
@@ -80,34 +178,120 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          AppCard(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            child: Row(
-              children: [
-                Container(
-                  width: 34,
-                  height: 34,
-                  decoration: BoxDecoration(color: AppColors.cream, borderRadius: BorderRadius.circular(10)),
-                  alignment: Alignment.center,
-                  child: const Text(
-                    'G',
-                    style: TextStyle(fontWeight: FontWeight.w900, color: AppColors.tip, fontSize: 18),
+          if (isSignedIn)
+            AppCard(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              child: Row(
+                children: [
+                  Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: AppColors.cream,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    alignment: Alignment.center,
+                    child: const Icon(
+                      Icons.verified_user_outlined,
+                      color: AppColors.maroon,
+                      size: 19,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  const SizedBox(width: 12),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Signed in with Email',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        Text(
+                          'Profile connected via Supabase Auth',
+                          style: TextStyle(color: AppColors.muted, fontSize: 12.5),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.cloud_done_rounded, color: AppColors.right),
+                ],
+              ),
+            )
+          else
+            AppCard(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text(
+                    'Sign in with Email & Password',
+                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Access your SPIT AI-DL Virtual Lab profile connected to Supabase.',
+                    style: TextStyle(color: AppColors.muted, fontSize: 12.5),
+                  ),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
                     children: [
-                      Text('Signed in with Google', style: TextStyle(fontWeight: FontWeight.w700)),
-                      Text('Progress syncs with vlab.spit.ac.in', style: TextStyle(color: AppColors.muted, fontSize: 12.5)),
+                      FilledButton.icon(
+                        onPressed: () => _openAuth(register: false),
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(0, 44),
+                          padding: const EdgeInsets.symmetric(horizontal: 18),
+                        ),
+                        icon: const Icon(Icons.login_rounded, size: 18),
+                        label: const Text('Sign In'),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: () => _openAuth(register: true),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(0, 44),
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                        ),
+                        icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
+                        label: const Text('Create Account'),
+                      ),
                     ],
                   ),
+                ],
+              ),
+            ),
+          if (isSignedIn && auth != null) ...[
+            _Group(
+              title: 'Account',
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.edit_outlined, color: AppColors.maroon),
+                  title: const Text('Edit display name', style: TextStyle(fontWeight: FontWeight.w700)),
+                  subtitle: Text(profile.displayName),
+                  onTap: () => _editName(auth, profile.fullName),
                 ),
-                const Icon(Icons.cloud_done_rounded, color: AppColors.right),
+                ListTile(
+                  leading: const Icon(Icons.refresh_rounded, color: AppColors.maroon),
+                  title: const Text('Refresh profile', style: TextStyle(fontWeight: FontWeight.w700)),
+                  onTap: () async {
+                    await auth.refreshProfile();
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Profile refreshed.')),
+                    );
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(Icons.logout_rounded, color: AppColors.wrong),
+                  title: const Text(
+                    'Sign out',
+                    style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.wrong),
+                  ),
+                  onTap: () => _confirmSignOut(auth),
+                ),
               ],
             ),
-          ),
+          ],
           const SizedBox(height: 8),
           _Group(
             title: 'Bookmarks',
@@ -161,7 +345,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 onTap: () => showAboutDialog(
                   context: context,
                   applicationName: 'AI-DL Virtual Lab',
-                  applicationVersion: '0.1.0 (demo)',
+                  applicationVersion: '0.1.0',
                   applicationIcon: const Icon(Icons.science_rounded, color: AppColors.maroon, size: 40),
                   children: const [Text('AIDL Virtual Lab Fellowship 2026 · Sardar Patel Institute of Technology, Mumbai.')],
                 ),
@@ -200,6 +384,51 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _EditNameDialog extends StatefulWidget {
+  final String initialName;
+  const _EditNameDialog({required this.initialName});
+
+  @override
+  State<_EditNameDialog> createState() => _EditNameDialogState();
+}
+
+class _EditNameDialogState extends State<_EditNameDialog> {
+  late final TextEditingController _controller =
+      TextEditingController(text: widget.initialName);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Edit display name'),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        textCapitalization: TextCapitalization.words,
+        decoration: const InputDecoration(
+          labelText: 'Full Name',
+          hintText: 'Enter your name',
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, _controller.text.trim()),
+          child: const Text('Save'),
+        ),
+      ],
     );
   }
 }
