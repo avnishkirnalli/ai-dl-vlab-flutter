@@ -6,19 +6,26 @@
 ---
 
 ## 1. Build & Test Health
-- `flutter analyze` → **0 issues**
-- Per-lab suites (`test/ma1_test.dart`–`ma5_test.dart`, `test/st1_test.dart`–`st8_test.dart`, `test/sc1_test.dart`–`sc6_test.dart`, `test/ai2_test.dart`–`ai4_test.dart`) → **138/138 passing** (math parity, curriculum wiring, and `320x568` / `412x915` responsive layout tests)
-- *(Note: Shared `test/catalog_and_state_test.dart` still asserts the baseline `21 live` status-flag count from before `AI-2`/`AI-3`/`AI-4` were enabled and is left untouched for stage isolation.)*
+- Previously reported targeted test results:
+  - MA/ST/SC/AI labs → **138/138 passing**
+  - ML-1–ML-11 → **82/82 passing**
+  - DL-1–DL-7 → **42/42 passing**
+  - The ML/DL suites cover math behavior, curriculum wiring, and widget layouts/interactions at `320x568` and `412x915`.
+- Latest analysis reported **no warnings or errors**; Flutter 3.47 info-level `material.dart` deprecation notices remain.
+- Android debug APK built, installed, and launched on the Pixel 6a emulator. Native TFLite inference on-device has not been separately verified; TFLite widget tests use fake services.
+- The shared `test/catalog_and_state_test.dart` was left unchanged under the stage-isolation rule; this status does not claim that its catalog-count assertions were updated.
 - **Future E2E specs:** Relocated to `planned_e2e_tests/` (contains Tier 1–4 tests for website simulations and 5+10 MCQs).
 
 ---
 
 ## 2. What Is Currently Implemented
-- **22 / 47 Interactive Experiments (Simulation + Theory + Procedure + 5 Pre-test + 10 Post-test + References + Unit/Widget Tests):**
+- **40 / 47 Experiments implemented** (simulation + curriculum + tests):
   - **Mathematics (`MA-1`–`MA-5`):** `MA-1`, `MA-2`, `MA-3`, `MA-4`, `MA-5`
   - **Statistics (`ST-1`–`ST-8`):** `ST-1`, `ST-2`, `ST-3`, `ST-4`, `ST-5`, `ST-6`, `ST-7`, `ST-8`
   - **Soft Computing (`SC-1`–`SC-6`):** `SC-1`, `SC-2`, `SC-3`, `SC-4`, `SC-5`, `SC-6` *(aligned to website `sc1`–`sc6` @ `bb3cbd8`)*
   - **Artificial Intelligence (`AI-2`–`AI-4`):** `AI-2`, `AI-3`, `AI-4`
+  - **Machine Learning (`ML-1`–`ML-11`):** all 11 simulations integrated and live
+  - **Deep Learning (`DL-1`–`DL-7`):** all 7 integrated; DL-1–DL-5 and DL-7 live, DL-6 precomputed
 - **6-Stage, 47-Experiment Curriculum & DAG:**
   - All 47 experiments (`MA-1..6`, `ST-1..9`, `SC-1..6`, `ML-1..11`, `DL-1..7`, `AI-1..8`) exist as independent files under `aidl_vlab/lib/experiments/<stage>/` with codes, levels, `aim`, `outcomes`, `glossary` (4 terms each), `prerequisites`, and `unlocks`.
 - **UI & Navigation:**
@@ -36,8 +43,8 @@
 ---
 
 ## 3. What Is Currently Placeholder / Pending
-- **Simulations & Curriculum:** **25 / 47** experiments still have `simulationBuilder: null` and empty `theory`, `procedure`, `preTest`, `postTest`, and `references` (UI displays `"Coming Soon"` placeholders).
-  - Note: `DL-1..7` carry target `simStatus: live`/`precomputed` flags for pending builds, while `MA-6`, `ST-9`, `ML-1..11`, `AI-1`, and `AI-5..8` carry `simStatus: comingSoon`.
+- **7 / 47** experiments remain unimplemented: `MA-6`, `ST-9`, `AI-1`, and `AI-5`–`AI-8`.
+- All ML and DL labs now have simulation builders and curriculum; ML-1–ML-11 are live, DL-1–DL-5 and DL-7 are live, and DL-6 is precomputed.
 - **Backend / Auth / Exports:** Student profile (`Priya`), assignments, weekly activity chart, PDF export, share, and feedback submission are local/demo-only.
 - **Website AI-7 Note:** On `AI-DL-Virtual-Lab` (`complete-project`), `AI-7` is *Pose Estimation with PoseNet* (currently blocked from `next build` by missing direct `@tensorflow/tfjs-core`, `@tensorflow/tfjs-backend-cpu`, `@tensorflow/tfjs-backend-webgl` dependencies in `package.json`), whereas Flutter's `AI-7` is *Propositional Logic and Bayesian Belief Networks*.
 
@@ -45,21 +52,21 @@
 
 ## 4. Stage Breakdown (47 Total)
 
-| Stage | Folder | Total | Implemented in Flutter | Pending (Website Ready to Port) | Pending (Catalogue-Only / No Website Sim) |
-| :--- | :--- | :---: | :---: | :--- | :--- |
-| **1. Mathematics** | `lib/experiments/ma/` | 6 | **5** (`MA-1`..`MA-5`) | **0** | **1** (`MA-6`) |
-| **2. Statistics** | `lib/experiments/st/` | 9 | **8** (`ST-1`..`ST-8`) | **0** | **1** (`ST-9`) |
-| **3. Soft Computing** | `lib/experiments/sc/` | 6 | **6** (`SC-1`..`SC-6`) | **0** | **0** |
-| **4. Machine Learning** | `lib/experiments/ml/` | 11 | **0** | **11** (`ML-1`..`ML-11` / web `ml1`–`ml11`) | **0** |
-| **5. Deep Learning** | `lib/experiments/dl/` | 7 | **0** | **7** (`DL-1`..`DL-7` / web `dl3`–`dl9`) | **0** |
-| **6. Artificial Intelligence** | `lib/experiments/ai/` | 8 | **3** (`AI-2`, `AI-3`, `AI-4`) | **0** *(web also has broken `ai7` PoseNet)* | **5** (`AI-1`, `AI-5`, `AI-6`, `AI-7`, `AI-8`) |
-| **Total** | | **47** | **22** | **18** | **7** |
+| Stage | Folder | Total | Implemented | Remaining |
+| :--- | :--- | :---: | :---: | :--- |
+| **1. Mathematics** | `lib/experiments/ma/` | 6 | **5** (`MA-1`–`MA-5`) | **1** (`MA-6`) |
+| **2. Statistics** | `lib/experiments/st/` | 9 | **8** (`ST-1`–`ST-8`) | **1** (`ST-9`) |
+| **3. Soft Computing** | `lib/experiments/sc/` | 6 | **6** (`SC-1`–`SC-6`) | **0** |
+| **4. Machine Learning** | `lib/experiments/ml/` | 11 | **11** (`ML-1`–`ML-11`) | **0** |
+| **5. Deep Learning** | `lib/experiments/dl/` | 7 | **7** (`DL-1`–`DL-7`; DL-6 precomputed) | **0** |
+| **6. Artificial Intelligence** | `lib/experiments/ai/` | 8 | **3** (`AI-2`, `AI-3`, `AI-4`) | **5** (`AI-1`, `AI-5`–`AI-8`) |
+| **Total** | | **47** | **40** | **7** |
 
 ---
 
 ## 5. Complete Experiment Catalogue (47 Experiments)
 
-Legend: ✅ = Implemented (live simulation, full theory/procedure/5+10 MCQs/references, and tests) · ⏳ = Not implemented yet (`simulationBuilder: null`)
+Legend: ✅ = Implemented (live or precomputed simulation, full theory/procedure/5+10 MCQs/references, and tests) · ⏳ = Not implemented yet (`simulationBuilder: null`)
 
 ### Stage 1: Mathematics (`lib/experiments/ma/`) — 5 / 6 Implemented
 - [x] ✅ **MA-1** — Linear Algebra Visualizer *(live sim + curriculum + `test/ma1_test.dart`)*
@@ -88,27 +95,27 @@ Legend: ✅ = Implemented (live simulation, full theory/procedure/5+10 MCQs/refe
 - [x] ✅ **SC-5** — Kohonen Self-Organizing Maps and Competitive Learning *(live sim + curriculum + `test/sc5_test.dart`)*
 - [x] ✅ **SC-6** — Hopfield Network and Bidirectional Associative Memory *(live sim + curriculum + `test/sc6_test.dart`; aligned to website `sc6`)*
 
-### Stage 4: Machine Learning (`lib/experiments/ml/`) — 0 / 11 Implemented
-- [ ] ⏳ **ML-1** — Decision Tree Visualization and Overfitting *(not implemented yet; website `ml1`)*
-- [ ] ⏳ **ML-2** — Model Evaluation and Cross-Validation *(not implemented yet; website `ml2`)*
-- [ ] ⏳ **ML-3** — Principal Component Analysis *(not implemented yet; website `ml3`)*
-- [ ] ⏳ **ML-4** — Missing Data Imputation *(not implemented yet; website `ml4`)*
-- [ ] ⏳ **ML-5** — Anomaly Detection *(not implemented yet; website `ml5`)*
-- [ ] ⏳ **ML-6** — Ensemble Learning *(not implemented yet; website `ml6`)*
-- [ ] ⏳ **ML-7** — Linear and Regularized Regression *(not implemented yet; website `ml7`)*
-- [ ] ⏳ **ML-8** — Logistic Regression and K-Nearest Neighbors *(not implemented yet; website `ml8`)*
-- [ ] ⏳ **ML-9** — Support Vector Machines and Kernel Methods *(not implemented yet; website `ml9`)*
-- [ ] ⏳ **ML-10** — Unsupervised Clustering: K-Means, DBSCAN and GMM *(not implemented yet; website `ml10`)*
-- [ ] ⏳ **ML-11** — Gradient Boosting and Feature Engineering *(not implemented yet; website `ml11`)*
+### Stage 4: Machine Learning (`lib/experiments/ml/`) — 11 / 11 Implemented
+- [x] ✅ **ML-1** — Decision Tree Visualization and Overfitting *(web `ml1`)*
+- [x] ✅ **ML-2** — K-Nearest Neighbors *(web `ml2`; filename/title aligned to implemented algorithm)*
+- [x] ✅ **ML-3** — K-Means Clustering *(web `ml3`; filename/title aligned to implemented algorithm)*
+- [x] ✅ **ML-4** — Model Evaluation and Cross-Validation *(web `ml4`)*
+- [x] ✅ **ML-5** — Principal Component Analysis *(web `ml5`)*
+- [x] ✅ **ML-6** — Missing Data Imputation *(web `ml6`)*
+- [x] ✅ **ML-7** — Anomaly Detection *(web `ml7`)*
+- [x] ✅ **ML-8** — Logistic Regression *(web `ml8`; filename/title aligned to implemented algorithm)*
+- [x] ✅ **ML-9** — Support Vector Machine *(web `ml9`)*
+- [x] ✅ **ML-10** — Random Forest *(web `ml10`; filename/title aligned to implemented algorithm)*
+- [x] ✅ **ML-11** — Ensemble Learning *(web `ml11`; filename/title aligned to implemented algorithm)*
 
-### Stage 5: Deep Learning (`lib/experiments/dl/`) — 0 / 7 Implemented
-- [ ] ⏳ **DL-1** — Optimizers and Learning Rate Comparison *(not implemented yet; website `dl3`)*
-- [ ] ⏳ **DL-2** — Overfitting and Regularization *(not implemented yet; website `dl4`)*
-- [ ] ⏳ **DL-3** — Autoencoders *(not implemented yet; website `dl5` TFLite)*
-- [ ] ⏳ **DL-4** — CNN Feature Map Visualization (MobileNetV2) *(not implemented yet; website `dl6` TFLite)*
-- [ ] ⏳ **DL-5** — CNN Image Classification *(not implemented yet; website `dl7` TFLite)*
-- [ ] ⏳ **DL-6** — Inception-ResNet Feature Visualization *(not implemented yet; website `dl8` precomputed)*
-- [ ] ⏳ **DL-7** — Transformer Attention Mechanism Visualizer *(not implemented yet; website `dl9` TFLite)*
+### Stage 5: Deep Learning (`lib/experiments/dl/`) — 7 / 7 Implemented
+- [x] ✅ **DL-1** — Optimizers and Learning Rate Comparison *(web `dl3`; pure Dart math)*
+- [x] ✅ **DL-2** — Overfitting and Regularization *(web `dl4`; pure Dart math)*
+- [x] ✅ **DL-3** — Autoencoders *(web `dl5`; TFLite)*
+- [x] ✅ **DL-4** — CNN Feature Map Visualization (MobileNetV2) *(web `dl6`; TFLite)*
+- [x] ✅ **DL-5** — CNN Image Classification *(web `dl7`; TFLite)*
+- [x] ✅ **DL-6** — Inception-ResNet Feature Visualization *(web `dl8`; precomputed assets)*
+- [x] ✅ **DL-7** — Transformer Attention Mechanism Visualizer *(web `dl9`; TFLite)*
 
 ### Stage 6: Artificial Intelligence (`lib/experiments/ai/`) — 3 / 8 Implemented
 - [ ] ⏳ **AI-1** — Search Algorithms Visualizer: BFS, DFS and A* *(not implemented yet; Coming Soon on website)*
@@ -123,7 +130,7 @@ Legend: ✅ = Implemented (live simulation, full theory/procedure/5+10 MCQs/refe
 ---
 
 ## 6. Teammate Workflow (Zero Merge Conflicts)
-Each experiment is a single file under `aidl_vlab/lib/experiments/<stage>/`. To implement a lab:
+Each experiment has a curriculum/stub file and may have sibling math/simulation files under `aidl_vlab/lib/experiments/<stage>/`. To implement a remaining lab:
 1. Open its file (e.g., `aidl_vlab/lib/experiments/ai/ai_4_genetic_algorithm_and_traveling_salesperson_problem.dart`).
 2. Fill in `theory`, `preTest` (5 MCQs), `procedure`, `postTest` (10 MCQs), and `references`.
 3. Add a simulation widget in sibling `<code_>_math.dart` / `<code_>_sim.dart` files in the same stage folder and wire `simStatus: SimStatus.live` + `simulationBuilder: _buildSimulation`.
@@ -132,5 +139,12 @@ Each experiment is a single file under `aidl_vlab/lib/experiments/<stage>/`. To 
 
 ---
 
-## 7. Missing Website Files Rule (For Agents)
+## 7. Current Worktree Note
+- The ML/DL integration and this status update are uncommitted; no commit or push has been made.
+- Other existing worktree changes are outside the ML/DL experiment folders: Android Gradle settings, `pubspec.lock`, generated Linux plugin registrants, and a generated Android build report. Review these separately and do not include them in an ML/DL-only commit unless intended.
+- The website checkout was not modified.
+
+---
+
+## 8. Missing Website Files Rule (For Agents)
 > **If the reference website files are missing or pending** (i.e., `components/simulations/` or `lib/experiments.ts` is not found), **do not proceed or improvise** — reply with nothing but a message asking the user to place the `AI-DL-Virtual-Lab` website code (checked out on the `complete-project` branch) in the expected full directory path for the current environment (by default, the sibling directory `<workspace-parent>/AI-DL-Virtual-Lab` next to this repository, resolved as an absolute path).
