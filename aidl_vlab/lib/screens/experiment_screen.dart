@@ -133,8 +133,8 @@ class _ExperimentScreenState extends State<ExperimentScreen> {
               state.toggleBookmark(exp.slug);
               _snack(state.of(exp.slug).bookmarked ? 'Bookmarked' : 'Bookmark removed', icon: Icons.bookmark_rounded);
             },
-            onShare: () => _snack('Link copied: vlab.spit.ac.in/ai/${exp.slug}', icon: Icons.link_rounded),
-            onPdf: () => _snack('Lab journal PDF saved to Downloads (demo)', icon: Icons.picture_as_pdf_rounded),
+            onShare: () => _snack('Sharing is not available yet.', icon: Icons.link_rounded),
+            onPdf: () => _snack('PDF export is not available yet.', icon: Icons.picture_as_pdf_rounded),
           ),
           _StepRail(controller: _stepScroll, current: step, done: p.done, onTap: _goTo),
           Expanded(

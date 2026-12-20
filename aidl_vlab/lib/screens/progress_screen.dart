@@ -20,10 +20,6 @@ class ProgressScreen extends StatelessWidget {
     final overall = experiments.isEmpty ? 0.0 : s.stepsDone / (experiments.length * 7);
     final badges = s.badges;
     final earned = badges.where((b) => b.earned).length;
-    // dummy weekly activity (minutes); today = last
-    const week = [25, 40, 10, 55, 30, 0, 35];
-    const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-    final today = DateTime.now().weekday - 1;
 
     return SafeArea(
       bottom: false,
@@ -70,97 +66,7 @@ class ProgressScreen extends StatelessWidget {
                       _Line(Icons.check_circle_rounded, AppColors.right, '${s.completedCount} completed'),
                       _Line(Icons.timelapse_rounded, AppColors.gold, '${s.inProgressCount} in progress'),
                       _Line(Icons.grade_rounded, AppColors.tip, '${(s.averageScore * 100).round()}% avg. score'),
-                      _Line(Icons.local_fire_department_rounded, const Color(0xFFF4511E), '${s.streak}-day streak'),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 14),
-          AppCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'This week',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
-                      ),
-                    ),
-                    SizedBox(width: 8),
-                    Text(
-                      '195 min',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.maroon),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                SizedBox(
-                  height: 128 + (textScale - 1.0) * 40,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      for (var i = 0; i < 7; i++)
-                        Expanded(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              Text(
-                                week[i] == 0 ? '' : '${week[i]}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(fontSize: 10.5, color: AppColors.muted, fontWeight: FontWeight.w700),
-                              ),
-                              const SizedBox(height: 4),
-                              Expanded(
-                                child: LayoutBuilder(
-                                  builder: (_, constraints) {
-                                    final barScale = math.min(1.0, math.max(4.0, constraints.maxHeight) / 72.0);
-                                    return Align(
-                                      alignment: Alignment.bottomCenter,
-                                      child: TweenAnimationBuilder<double>(
-                                        tween: Tween(begin: 0, end: week[i] / 60),
-                                        duration: Duration(milliseconds: 600 + i * 80),
-                                        curve: Curves.easeOutCubic,
-                                        builder: (_, v, _) => Container(
-                                          height: (4 + 68 * v) * barScale,
-                                          margin: const EdgeInsets.symmetric(horizontal: 7),
-                                          decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(8),
-                                            gradient: LinearGradient(
-                                              begin: Alignment.bottomCenter,
-                                              end: Alignment.topCenter,
-                                              colors: i == today
-                                                  ? [AppColors.maroon, AppColors.maroonLight]
-                                                  : [AppColors.blush, const Color(0xFFF4C7C3)],
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                days[i],
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontWeight: i == today ? FontWeight.w900 : FontWeight.w600,
-                                  color: i == today ? AppColors.maroon : AppColors.muted,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                      _Line(Icons.checklist_rounded, const Color(0xFFF4511E), '${s.stepsDone} steps done'),
                     ],
                   ),
                 ),

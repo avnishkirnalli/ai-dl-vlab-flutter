@@ -7,6 +7,7 @@ import '../data/models.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'contact_screen.dart';
 import 'experiment_screen.dart';
 import 'path_screen.dart';
 import 'shell.dart';
@@ -44,16 +45,16 @@ class HomeScreen extends StatelessWidget {
                       Text('$greet,', style: const TextStyle(color: AppColors.muted, fontSize: 15)),
                       Text('Hi ${state.userName} 👋', style: Theme.of(context).textTheme.headlineMedium),
                       const SizedBox(height: 6),
-                      Row(
+                      const Row(
                         children: [
-                          const Icon(Icons.local_fire_department_rounded, color: Color(0xFFF4511E), size: 18),
-                          const SizedBox(width: 4),
+                          Icon(Icons.auto_stories_rounded, color: AppColors.maroon, size: 17),
+                          SizedBox(width: 5),
                           Expanded(
                             child: Text(
-                              '${state.streak}-day streak · keep going!',
+                              'Self-paced AI & DL learning lab',
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.muted),
+                              style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.muted),
                             ),
                           ),
                         ],
@@ -85,21 +86,21 @@ class HomeScreen extends StatelessWidget {
                 const SizedBox(width: 10),
                 _Stat('100+', 'Questions', Icons.quiz_rounded, AppColors.tip),
                 const SizedBox(width: 10),
-                _Stat('Free', 'No login needed', Icons.lock_open_rounded, AppColors.right),
+                _Stat('Free', 'Self-paced', Icons.lock_open_rounded, AppColors.right),
               ],
             ),
           ),
-          SectionHeader('Assigned by your teacher', action: 'See all', onAction: () => AppShell.switchTab(context, 1)),
+          SectionHeader('Start here', action: 'See all', onAction: () => AppShell.switchTab(context, 1)),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Column(
               children: [
-                for (final (code, due, i) in [('MA-1', 'Due Fri', 0), ('ST-1', 'Due Fri', 1)])
+                for (final (code, i) in [('MA-1', 0), ('ST-1', 1)])
                   Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: FadeSlideIn(
                       index: i + 1,
-                      child: _AssignedTile(exp: experimentByCode[code]!, due: due),
+                      child: _RecommendedTile(exp: experimentByCode[code]!),
                     ),
                   ),
               ],
@@ -388,10 +389,9 @@ class _Stat extends StatelessWidget {
   }
 }
 
-class _AssignedTile extends StatelessWidget {
+class _RecommendedTile extends StatelessWidget {
   final Experiment exp;
-  final String due;
-  const _AssignedTile({required this.exp, required this.due});
+  const _RecommendedTile({required this.exp});
   @override
   Widget build(BuildContext context) {
     final p = AppScope.of(context).of(exp.slug);
@@ -410,18 +410,14 @@ class _AssignedTile extends StatelessWidget {
                 const SizedBox(height: 3),
                 Row(
                   children: [
-                    const Icon(Icons.event_rounded, size: 14, color: AppColors.wrong),
+                    const Icon(Icons.schedule_rounded, size: 14, color: AppColors.muted),
                     const SizedBox(width: 4),
-                    Text(
-                      due,
-                      style: const TextStyle(color: AppColors.wrong, fontSize: 12.5, fontWeight: FontWeight.w700),
-                    ),
-                    const Flexible(
+                    Flexible(
                       child: Text(
-                        '  ·  Pass score 60%',
+                        '${exp.level}  ·  ${exp.minutes} min',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: AppColors.muted, fontSize: 12.5),
+                        style: const TextStyle(color: AppColors.muted, fontSize: 12.5, fontWeight: FontWeight.w600),
                       ),
                     ),
                   ],
@@ -728,8 +724,9 @@ class _Footer extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           TextButton.icon(
-            onPressed: () =>
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Thanks! Problem report form coming soon.'))),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const ContactScreen()),
+            ),
             icon: const Icon(Icons.flag_outlined, size: 18),
             label: const Text('Report a problem'),
           ),

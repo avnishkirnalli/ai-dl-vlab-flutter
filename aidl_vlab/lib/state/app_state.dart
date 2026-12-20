@@ -63,7 +63,7 @@ class AppState extends ChangeNotifier {
   final Map<String, LabProgress> _progress = {};
   String userName = 'Priya';
   String college = 'Sardar Patel Institute of Technology';
-  int streak = 7;
+  int streak = 0;
   SharedPreferences? _prefs;
 
   void setUserName(String name) {

@@ -29,9 +29,9 @@ void main() {
 
     final verticalScrollable = find.byType(Scrollable).first;
 
-    // 1. Header: Greeting, User Name, Streak, Avatar
+    // 1. Header: Greeting, User Name, Subtitle, Avatar
     expect(find.textContaining('Hi Priya'), findsOneWidget);
-    expect(find.textContaining('7-day streak · keep going!'), findsOneWidget);
+    expect(find.text('Self-paced AI & DL learning lab'), findsOneWidget);
 
     // 2. Continue Card (DL-5 Simulation from seed demo)
     expect(find.text('CONTINUE'), findsOneWidget);
@@ -45,13 +45,14 @@ void main() {
     expect(find.text('100+'), findsOneWidget);
     expect(find.text('Questions'), findsOneWidget);
     expect(find.text('Free'), findsOneWidget);
-    expect(find.text('No login needed'), findsOneWidget);
+    expect(find.text('Self-paced'), findsOneWidget);
 
-    // 4. Assigned by your teacher section
-    expect(find.text('Assigned by your teacher'), findsOneWidget);
+    // 4. Start here (self-paced recommendations, no fake teacher assignments)
+    expect(find.text('Start here'), findsOneWidget);
+    expect(find.text('Assigned by your teacher'), findsNothing);
+    expect(find.text('Due Fri'), findsNothing);
     expect(find.text('Linear Algebra Visualizer'), findsOneWidget);
     expect(find.text('Probability Distributions Simulator'), findsOneWidget);
-    expect(find.text('Due Fri'), findsNWidgets(2));
 
     // 5. Learning stages section
     await tester.scrollUntilVisible(find.text('Learning stages'), 200, scrollable: verticalScrollable);
