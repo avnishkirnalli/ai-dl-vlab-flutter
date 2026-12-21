@@ -6,14 +6,14 @@
 ---
 
 ## 1. Build & Test Health
-- Previously reported targeted test results:
-  - MA/ST/SC/AI labs → **138/138 passing**
-  - ML-1–ML-11 → **82/82 passing**
-  - DL-1–DL-7 → **42/42 passing**
-  - The ML/DL suites cover math behavior, curriculum wiring, and widget layouts/interactions at `320x568` and `412x915`.
-- Latest analysis reported **no warnings or errors**; Flutter 3.47 info-level `material.dart` deprecation notices remain.
-- Android debug APK built, installed, and launched on the Pixel 6a emulator. Native TFLite inference on-device has not been separately verified; TFLite widget tests use fake services.
-- The shared `test/catalog_and_state_test.dart` was left unchanged under the stage-isolation rule; this status does not claim that its catalog-count assertions were updated.
+- Verified test results:
+  - MA/ST/SC/AI labs (`ma1`–`ma5`, `st1`–`st8`, `sc1`–`sc6`, `ai2`–`ai4`) → **138/138 passing**
+  - ML-1–ML-11 & DL-1–DL-7 (`ml1`–`ml11`, `dl1`–`dl7`) → **124/124 passing** (math parity, curriculum wiring, and `320x568` / `412x915` layout tests)
+  - Home, Auth & Profile, Info screens, and TFLite service tests → **27/27 passing**
+- `flutter analyze` → **0 issues found**.
+- `buildSimulation renders cleanly for all 47 experiments` passes (all 40 implemented sims + 7 placeholders render without crashing).
+- Native on-device TFLite inference (`DL-3`, `DL-4`, `DL-5`, `DL-7`) has not been separately smoke-tested on hardware; widget tests use fake TFLite services.
+- `test/catalog_and_state_test.dart` still holds pre-integration baseline assertions (`21 live`, old `empty postTest` expectation) and flags a bidirectional `prerequisites ↔ unlocks` mismatch introduced when `ML-2`–`ML-11` were aligned to website names (starting with `ML-3.prerequisites` missing `MA-1`).
 - **Future E2E specs:** Relocated to `planned_e2e_tests/` (contains Tier 1–4 tests for website simulations and 5+10 MCQs).
 
 ---
@@ -37,6 +37,12 @@
   - `android/app/build.gradle.kts` configured with `noCompress += listOf("tflite", "lite")`.
   - `TfliteService` / `TfliteServiceScope` wired in `aidl_vlab/lib/services/tflite_service.dart` and `main.dart`.
   - All **15 `.tflite` models** (`dl5`, `dl6`, `dl7`, `dl9`) and **73 data/image assets** (`dl5`, `dl6`, `dl8`, `dl9`) bundled under `aidl_vlab/assets/` and verified via `rootBundle`.
+- **Supabase Auth, Profile & Info Screens (Live):**
+  - `supabase_flutter` (`^2.18.5`) wired to the shared `ai-dl-virtual-lab` Supabase project (**Email & Password only** — Google/OAuth providers disabled on backend).
+  - Real `Sign In` / `Create Account` (`auth_screen.dart`), live `public.profiles` display & name editing (`profile_screen.dart`), and email verification handling (`mailer_autoconfirm: false`).
+  - `android.permission.INTERNET` enabled in `android/app/src/main/AndroidManifest.xml`.
+  - **About**, **Our Team** (live from Supabase `team_faculty` & `team_members`), and **Contact & Feedback** (local-validated) screens under **Profile → Info & Help**.
+  - Self-paced Home/Progress/Experiment UI: removed fake teacher assignments, hardcoded streaks, dummy weekly chart, and demo share/PDF claims.
 - **Shared Simulation Primitives:**
   - `aidl_vlab/lib/sims/sim_kit.dart`, `sim_plotters.dart`, `field.dart`.
 
@@ -45,7 +51,7 @@
 ## 3. What Is Currently Placeholder / Pending
 - **7 / 47** experiments remain unimplemented: `MA-6`, `ST-9`, `AI-1`, and `AI-5`–`AI-8`.
 - All ML and DL labs now have simulation builders and curriculum; ML-1–ML-11 are live, DL-1–DL-5 and DL-7 are live, and DL-6 is precomputed.
-- **Backend / Auth / Exports:** Student profile (`Priya`), assignments, weekly activity chart, PDF export, share, and feedback submission are local/demo-only.
+- **Backend Progress Sync / Exports:** Student progress, quiz scores, and bookmarks remain local-first in `SharedPreferences` (the website's Supabase schema has no progress/attempts tables yet). PDF export, sharing, and backend feedback delivery are not configured yet.
 - **Website AI-7 Note:** On `AI-DL-Virtual-Lab` (`complete-project`), `AI-7` is *Pose Estimation with PoseNet* (currently blocked from `next build` by missing direct `@tensorflow/tfjs-core`, `@tensorflow/tfjs-backend-cpu`, `@tensorflow/tfjs-backend-webgl` dependencies in `package.json`), whereas Flutter's `AI-7` is *Propositional Logic and Bayesian Belief Networks*.
 
 ---
