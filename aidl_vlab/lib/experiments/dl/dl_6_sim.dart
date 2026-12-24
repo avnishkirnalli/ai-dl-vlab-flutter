@@ -98,7 +98,7 @@ class Dl6Dataset {
         .map((item) => _parseSample(_asMap(item, 'sample')))
         .toList(growable: false);
     if (layers.isEmpty || samples.isEmpty) {
-      throw const FormatException('DL-6 data must contain layers and samples.');
+      throw const FormatException('DL-8 data must contain layers and samples.');
     }
 
     return Dl6Dataset(
@@ -174,7 +174,7 @@ class _Dl6SimulationState extends State<Dl6Simulation> {
           if (snapshot.hasError) {
             return _card(
               child: Text(
-                'Could not load the bundled DL-6 data: ${snapshot.error}',
+                'Could not load the bundled DL-8 data: ${snapshot.error}',
                 style: const TextStyle(color: AppColors.wrong, height: 1.5),
               ),
             );
@@ -204,7 +204,7 @@ class _Dl6SimulationState extends State<Dl6Simulation> {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         const Text(
-                          'DEEP LEARNING · DL-6',
+                          'DEEP LEARNING · DL-8',
                           style: TextStyle(
                             color: AppColors.maroon,
                             fontSize: 11,
@@ -303,7 +303,7 @@ class _Dl6SimulationState extends State<Dl6Simulation> {
                             final sample = dataset.samples[index];
                             final isSelected = sample.id == selectedSample.id;
                             return InkWell(
-                              key: ValueKey('dl6-sample-${sample.id}'),
+                              key: ValueKey('dl8-sample-${sample.id}'),
                               borderRadius: BorderRadius.circular(12),
                               onTap: () =>
                                   setState(() => _selectedSampleId = sample.id),
@@ -700,7 +700,7 @@ class _Dl6SimulationState extends State<Dl6Simulation> {
     color: selected ? AppColors.blush : AppColors.card,
     borderRadius: BorderRadius.circular(13),
     child: InkWell(
-      key: ValueKey('dl6-depth-${layer.depth.name}'),
+      key: ValueKey('dl8-depth-${layer.depth.name}'),
       borderRadius: BorderRadius.circular(13),
       onTap: () => setState(() => _selectedDepth = layer.depth),
       child: Container(
@@ -858,7 +858,7 @@ Dl6LayerInfo _parseLayer(Map<String, dynamic> json) {
   final depthName = _asString(json['depth'], 'layer.depth');
   final depth = Dl6Depth.values.firstWhere(
     (value) => value.name == depthName,
-    orElse: () => throw FormatException('Unknown DL-6 depth: $depthName'),
+    orElse: () => throw FormatException('Unknown DL-8 depth: $depthName'),
   );
   return Dl6LayerInfo(
     depth: depth,
@@ -889,7 +889,7 @@ Dl6Sample _parseSample(Map<String, dynamic> json) {
     );
   }
   if (predictions.length != 5) {
-    throw const FormatException('Each DL-6 sample must have five predictions.');
+    throw const FormatException('Each DL-8 sample must have five predictions.');
   }
   return Dl6Sample(
     id: _asString(json['id'], 'sample.id'),

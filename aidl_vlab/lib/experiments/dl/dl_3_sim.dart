@@ -136,7 +136,7 @@ class _Dl3SimulationState extends State<Dl3Simulation> {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         const Text(
-                          'DEEP LEARNING · DL-3',
+                          'DEEP LEARNING · DL-5',
                           style: TextStyle(
                             color: AppColors.maroon,
                             fontSize: 11,
@@ -188,7 +188,7 @@ class _Dl3SimulationState extends State<Dl3Simulation> {
                     ),
                     const SizedBox(height: 5),
                     _dropdown<String>(
-                      key: const ValueKey('dl3-sample-select'),
+                      key: const ValueKey('dl5-sample-select'),
                       value: sample.id,
                       onChanged: _running
                           ? null
@@ -245,7 +245,7 @@ class _Dl3SimulationState extends State<Dl3Simulation> {
                     ],
                     const SizedBox(height: 8),
                     FilledButton.icon(
-                      key: const ValueKey('dl3-run'),
+                      key: const ValueKey('dl5-run'),
                       onPressed: _running
                           ? null
                           : () => _runAutoencoder(sample),

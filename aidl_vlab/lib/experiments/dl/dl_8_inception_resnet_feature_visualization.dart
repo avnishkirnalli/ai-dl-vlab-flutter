@@ -6,12 +6,12 @@ import 'dl_6_sim.dart';
 Widget _buildSimulation(BuildContext context, Experiment experiment) =>
     const Dl6Simulation();
 
-const Experiment dl6Experiment = Experiment(
+const Experiment dl8Experiment = Experiment(
   id: 38,
-  code: 'DL-6',
+  code: 'DL-8',
   stage: StageId.dl,
   simStatus: SimStatus.precomputed,
-  slug: 'dl-6-inception-resnet-feature-visualization',
+  slug: 'dl-8-inception-resnet-feature-visualization',
   title: 'Inception-ResNet Feature Visualization',
   tagline: 'Browse precomputed multi-depth Inception-ResNet maps',
   level: 'Advanced',
@@ -25,7 +25,7 @@ const Experiment dl6Experiment = Experiment(
     'Compare multi-branch Inception filters and residual skip connections across depths',
     'Track spatial contraction vs channel expansion (192 -> 1088 -> 2080 channels)',
   ],
-  prerequisites: ['DL-4', 'DL-5'],
+  prerequisites: ['DL-5', 'DL-7'],
   unlocks: [],
   theory: [
     TheorySection(
@@ -117,7 +117,7 @@ const Experiment dl6Experiment = Experiment(
       'Each channel contains a spatial activation map for a learned feature.',
     ),
     Question(
-      'Are the displayed DL-6 outputs computed live on the device?',
+      'Are the displayed DL-8 outputs computed live on the device?',
       [
         'No, they are precomputed saved results',
         'Yes, by a TFLite model in this lab',

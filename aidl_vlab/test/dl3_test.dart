@@ -1,155 +1,116 @@
 import 'package:aidl_vlab/data/models.dart';
-import 'package:aidl_vlab/experiments/dl/dl_3_autoencoders.dart';
-import 'package:aidl_vlab/experiments/dl/dl_3_math.dart';
-import 'package:aidl_vlab/experiments/dl/dl_3_sim.dart';
-import 'package:aidl_vlab/services/tflite_service.dart';
+import 'package:aidl_vlab/experiments/dl/dl_1_math.dart';
+import 'package:aidl_vlab/experiments/dl/dl_3_optimizers_and_learning_rate_comparison.dart';
+import 'package:aidl_vlab/experiments/dl/dl_1_sim.dart';
+import 'package:aidl_vlab/sims/sim_kit.dart';
 import 'package:aidl_vlab/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class _FakeTfliteService implements TfliteService {
-  String? lastAssetPath;
-  List<double>? lastInput;
-
-  @override
-  Future<List<TfliteTensorOutput>> run(String assetPath, Object input) async {
-    lastAssetPath = assetPath;
-    lastInput = (input as List).cast<double>();
-    final latentSize = assetPath.contains('_b32_')
-        ? 32
-        : assetPath.contains('_b8_')
-        ? 8
-        : 2;
-    return [
-      TfliteTensorOutput(
-        name: 'reconstruction',
-        shape: const [1, 784],
-        data: List<double>.filled(784, 0.4),
-      ),
-      TfliteTensorOutput(
-        name: 'latent',
-        shape: [1, latentSize],
-        data: List<double>.generate(latentSize, (index) => index / 10),
-      ),
-      const TfliteTensorOutput(name: 'error', shape: [1, 1], data: [0.09]),
-    ];
-  }
-
-  @override
-  void release(String assetPath) {}
-
-  @override
-  void dispose() {}
-}
-
 void main() {
-  group('DL-3 input and inference math', () {
-    test('flattens the 28x28 input in row-major order and clips pixels', () {
-      final pixels = List<List<double>>.generate(
-        28,
-        (row) => List<double>.generate(
-          28,
-          (column) => row == 0 && column == 0
-              ? -0.5
-              : row == 0 && column == 1
-              ? 1.5
-              : (row * 28 + column) / 784,
-        ),
-      );
-      final flat = flattenDl3Pixels(pixels);
-
-      expect(flat, hasLength(784));
-      expect(flat[0], 0);
-      expect(flat[1], 1);
-      expect(flat[28], closeTo(28 / 784, 1e-12));
-      expect(flat.every((value) => value >= 0 && value <= 1), isTrue);
-      expect(
-        () => flattenDl3Pixels(const [
-          [0, 1],
-        ]),
-        throwsArgumentError,
-      );
-      expect(
-        () => flattenDl3Pixels(
-          List<List<double>>.generate(
-            28,
-            (index) => List<double>.filled(28, index == 0 ? double.nan : 0),
-          ),
-        ),
-        throwsArgumentError,
-      );
+  group('DL-3 optimizer math parity', () {
+    test('loss and gradient match the website objective', () {
+      expect(dl1Loss(-3.5, 3.2), closeTo(20.33869889819915, 1e-12));
+      final gradient = dl1Gradient(-3.5, 3.2);
+      expect(gradient.x, closeTo(-5.320296556184422, 1e-12));
+      expect(gradient.y, closeTo(2.538377103762745, 1e-12));
+      expect(dl1Loss(2, -1), closeTo(0.037783, 1e-5));
     });
 
-    test('model presets and output shapes match all nine bundled variants', () {
-      expect(dl3ModelChoices, hasLength(9));
-      expect(dl3ModelChoices.map((choice) => choice.latentSize).toSet(), {
-        2,
-        8,
-        32,
-      });
-      expect(
-        dl3ModelChoices.map((choice) => choice.assetPath).toSet(),
-        hasLength(9),
-      );
-
-      final result = parseDl3Outputs([
-        TfliteTensorOutput(
-          name: 'reconstruction',
-          shape: const [1, 784],
-          data: List<double>.filled(784, 0.5),
+    test('each optimizer uses its website update rule', () {
+      final expected = <Dl1Optimizer, Dl1Point>{
+        Dl1Optimizer.sgd: const Dl1Point(
+          x: -3.074376275505246,
+          y: 2.9969298316989805,
+          loss: 17.68269661946416,
         ),
-        const TfliteTensorOutput(
-          name: 'latent',
-          shape: [1, 8],
-          data: [0, 1, 2, 3, 4, 5, 6, 7],
+        Dl1Optimizer.momentum: const Dl1Point(
+          x: -3.074376275505246,
+          y: 2.9969298316989805,
+          loss: 17.68269661946416,
         ),
-        const TfliteTensorOutput(name: 'mse', shape: [1, 1], data: [0.05]),
-      ], latentSize: 8);
-      expect(result.reconstruction, hasLength(784));
-      expect(result.latent, [0, 1, 2, 3, 4, 5, 6, 7]);
-      expect(result.error, 0.05);
-      expect(dl3IsAnomaly(0.05, 0.05), isFalse);
-      expect(dl3IsAnomaly(0.050001, 0.05), isTrue);
+        Dl1Optimizer.rmsProp: const Dl1Point(
+          x: -3.247017788690205,
+          y: 2.94701779033815,
+          loss: 18.416045495119665,
+        ),
+        Dl1Optimizer.adam: const Dl1Point(
+          x: -3.4200000001503676,
+          y: 3.1200000003151622,
+          loss: 19.717160960093608,
+        ),
+      };
 
-      expect(() => parseDl3Outputs(const [], latentSize: 8), throwsStateError);
-      expect(
-        () => parseDl3Outputs([
-          TfliteTensorOutput(
-            name: 'reconstruction-a',
-            shape: const [1, 784],
-            data: List<double>.filled(784, 0),
-          ),
-          TfliteTensorOutput(
-            name: 'reconstruction-b',
-            shape: const [1, 784],
-            data: List<double>.filled(784, 0),
-          ),
-        ], latentSize: 8),
-        throwsStateError,
-      );
+      for (final entry in expected.entries) {
+        final points = trainDl1(
+          optimizer: entry.key,
+          learningRate: 0.08,
+          epochs: 1,
+        );
+        expect(points, hasLength(2));
+        expect(points.first.x, -3.5);
+        expect(points.first.y, 3.2);
+        expect(points.last.x, closeTo(entry.value.x, 1e-10));
+        expect(points.last.y, closeTo(entry.value.y, 1e-10));
+        expect(points.last.loss, closeTo(entry.value.loss, 1e-10));
+      }
+
+      final momentumAfterTwoSteps = trainDl1(
+        optimizer: Dl1Optimizer.momentum,
+        learningRate: 0.08,
+        epochs: 2,
+      ).last;
+      expect(momentumAfterTwoSteps.x, closeTo(-2.3036007705002297, 1e-10));
+      expect(momentumAfterTwoSteps.y, closeTo(2.621579858613546, 1e-10));
+      expect(momentumAfterTwoSteps.loss, closeTo(13.255650043258491, 1e-10));
     });
 
-    test('bundled demo samples are valid 28x28 inputs', () async {
-      final samples = await loadDl3Samples();
-      expect(samples, hasLength(14));
-      expect(samples.first.id, 'digit_0');
-      expect(samples.where((sample) => sample.kind == 'unusual'), hasLength(4));
-      expect(
-        samples.every(
-          (sample) => flattenDl3Pixels(sample.pixels).length == 784,
-        ),
-        isTrue,
+    test('zero steps and zero learning rate preserve the start; updates are clamped', () {
+      final zeroSteps = trainDl1(
+        optimizer: Dl1Optimizer.adam,
+        learningRate: 0.08,
+        epochs: 0,
       );
-      expect(samples.last.displayName, 'Unusual · unusual_bag');
+      expect(zeroSteps, hasLength(1));
+      expect(zeroSteps.single.x, -3.5);
+      expect(zeroSteps.single.y, 3.2);
+
+      final zeroRate = trainDl1(
+        optimizer: Dl1Optimizer.sgd,
+        learningRate: 0,
+        epochs: 4,
+      );
+      expect(zeroRate, hasLength(5));
+      expect(zeroRate.last.x, -3.5);
+      expect(zeroRate.last.y, 3.2);
+
+      final clamped = trainDl1(
+        optimizer: Dl1Optimizer.sgd,
+        learningRate: 1000,
+        epochs: 1,
+      ).last;
+      expect(clamped.x, inInclusiveRange(-5, 5));
+      expect(clamped.y, inInclusiveRange(-5, 5));
+      expect(
+        () => trainDl1(
+          optimizer: Dl1Optimizer.adam,
+          learningRate: double.infinity,
+          epochs: 1,
+        ),
+        throwsArgumentError,
+      );
     });
   });
 
   group('DL-3 curriculum and wiring', () {
     test('preserves metadata and provides the complete lab content', () {
-      expect(dl3Experiment.id, 35);
+      expect(dl3Experiment.id, 33);
       expect(dl3Experiment.code, 'DL-3');
       expect(dl3Experiment.stage, StageId.dl);
-      expect(dl3Experiment.slug, 'dl-3-autoencoders');
+      expect(
+        dl3Experiment.slug,
+        'dl-3-optimizers-and-learning-rate-comparison',
+      );
       expect(dl3Experiment.simStatus, SimStatus.live);
       expect(dl3Experiment.simulationBuilder, isNotNull);
       expect(dl3Experiment.theory, hasLength(4));
@@ -158,10 +119,10 @@ void main() {
       expect(dl3Experiment.postTest, hasLength(10));
       expect(dl3Experiment.references, hasLength(3));
       expect(dl3Experiment.glossary.map((term) => term.term), [
-        'Encoder / Decoder',
-        'Bottleneck',
-        'Denoising Autoencoder',
-        'Reconstruction Error',
+        'SGD',
+        'RMSProp',
+        'Momentum',
+        'Non-Convex Surface',
       ]);
 
       for (final question in [
@@ -175,10 +136,10 @@ void main() {
     });
   });
 
-  group('DL-3 on-device inference UI', () {
+  group('DL-3 simulation mobile layout', () {
     for (final size in [const Size(320, 568), const Size(412, 915)]) {
       testWidgets(
-        'runs a selected model without mobile overflow at ${size.width.toInt()}x${size.height.toInt()}',
+        'renders and responds to optimizer controls at ${size.width.toInt()}x${size.height.toInt()}',
         (tester) async {
           tester.view.physicalSize = size;
           tester.view.devicePixelRatio = 1;
@@ -187,67 +148,61 @@ void main() {
             tester.view.resetDevicePixelRatio();
           });
 
-          final samples = await tester.runAsync(loadDl3Samples);
-          expect(samples, isNotNull);
-          final service = _FakeTfliteService();
-
           await tester.pumpWidget(
             MaterialApp(
               theme: buildTheme(),
-              home: TfliteServiceScope(
-                service: service,
-                child: Scaffold(
-                  body: SingleChildScrollView(
-                    child: Dl3Simulation(samples: samples),
-                  ),
-                ),
+              home: const Scaffold(
+                body: SingleChildScrollView(child: Dl1Simulation()),
               ),
             ),
           );
-          await tester.pump();
-          await tester.pump();
+          await tester.pumpAndSettle();
 
-          expect(find.text('Autoencoder Explorer'), findsOneWidget);
-          expect(find.text('Original input'), findsOneWidget);
-          expect(find.text('Latent representation'), findsOneWidget);
+          expect(find.text('Optimization path'), findsOneWidget);
+          expect(find.text('Optimizer comparison'), findsOneWidget);
+          expect(find.text('Current loss'), findsOneWidget);
           expect(tester.takeException(), isNull);
 
-          final sampleDropdown = find.byType(DropdownButton<String>);
-          await tester.ensureVisible(sampleDropdown);
-          await tester.tap(sampleDropdown);
+          final sgd = find.text('SGD').first;
+          await tester.ensureVisible(sgd);
+          await tester.tap(sgd);
           await tester.pumpAndSettle();
-          await tester.drag(
-            find.byType(Scrollable).last,
-            const Offset(0, -400),
+          expect(tester.takeException(), isNull);
+
+          final learningRateSlider = find.descendant(
+            of: find.byType(SimSlider).first,
+            matching: find.byType(Slider),
           );
-          await tester.pumpAndSettle();
-          final unusualSample = find.text('Unusual · unusual_tshirt').last;
-          await tester.tap(unusualSample);
-          await tester.pumpAndSettle();
-          expect(find.text('Unusual · unusual_tshirt'), findsOneWidget);
-          expect(tester.takeException(), isNull);
-
-          final reluOptions = find.text('ReLU');
-          await tester.ensureVisible(reluOptions.at(1));
-          await tester.tap(reluOptions.at(1));
+          await tester.ensureVisible(learningRateSlider);
+          await tester.drag(learningRateSlider, const Offset(36, 0));
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
 
-          final runButton = find.byKey(const ValueKey('dl3-run'));
+          final stepButton = find.text('Step');
+          await tester.ensureVisible(stepButton);
+          await tester.tap(stepButton);
+          await tester.pumpAndSettle();
+          expect(find.text('1 / 100'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+
+          final resetButton = find.text('Reset');
+          await tester.ensureVisible(resetButton);
+          await tester.tap(resetButton);
+          await tester.pumpAndSettle();
+          expect(find.text('0 / 100'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+
+          final runButton = find.text('Run');
           await tester.ensureVisible(runButton);
           await tester.tap(runButton);
-          await tester.pump();
-          await tester.pump(const Duration(milliseconds: 100));
+          await tester.pump(const Duration(milliseconds: 60));
+          expect(find.text('Pause'), findsOneWidget);
+          expect(tester.takeException(), isNull);
 
-          expect(
-            service.lastAssetPath,
-            'assets/models/dl5/dl5_ae_b8_relu.tflite',
-          );
-          expect(service.lastInput, hasLength(784));
-          expect(find.text('0.090000'), findsOneWidget);
-          expect(find.text('Unusual reconstruction error'), findsOneWidget);
-          expect(find.text('8-dimensional compressed vector'), findsOneWidget);
-          expect(find.text('Reconstructed output'), findsOneWidget);
+          final pauseButton = find.text('Pause');
+          await tester.ensureVisible(pauseButton);
+          await tester.tap(pauseButton);
+          await tester.pump();
           expect(tester.takeException(), isNull);
         },
       );

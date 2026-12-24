@@ -1,9 +1,7 @@
-import 'dart:typed_data';
-
 import 'package:aidl_vlab/data/models.dart';
-import 'package:aidl_vlab/experiments/dl/dl_5_cnn_image_classification.dart';
-import 'package:aidl_vlab/experiments/dl/dl_5_math.dart';
-import 'package:aidl_vlab/experiments/dl/dl_5_sim.dart';
+import 'package:aidl_vlab/experiments/dl/dl_5_cnn_feature_map_visualization.dart';
+import 'package:aidl_vlab/experiments/dl/dl_3_math.dart';
+import 'package:aidl_vlab/experiments/dl/dl_3_sim.dart';
 import 'package:aidl_vlab/services/tflite_service.dart';
 import 'package:aidl_vlab/theme.dart';
 import 'package:flutter/material.dart';
@@ -11,27 +9,29 @@ import 'package:flutter_test/flutter_test.dart';
 
 class _FakeTfliteService implements TfliteService {
   String? lastAssetPath;
-  Object? lastInput;
+  List<double>? lastInput;
 
   @override
   Future<List<TfliteTensorOutput>> run(String assetPath, Object input) async {
     lastAssetPath = assetPath;
-    lastInput = input;
-    final isShapeModel = assetPath.contains('shape');
-    final classScores = isShapeModel
-        ? [0.2, 0.3, 0.5]
-        : [0.05, 0.85, 0.03, 0.02, 0.01, 0.01, 0.01, 0.01, 0.005, 0.005];
+    lastInput = (input as List).cast<double>();
+    final latentSize = assetPath.contains('_b32_')
+        ? 32
+        : assetPath.contains('_b8_')
+        ? 8
+        : 2;
     return [
-      const TfliteTensorOutput(
-        name: 'conv_activation',
-        shape: [1, 2, 2, 2],
-        data: [0, 2, 2, 4, 4, 6, 6, 8],
+      TfliteTensorOutput(
+        name: 'reconstruction',
+        shape: const [1, 784],
+        data: List<double>.filled(784, 0.4),
       ),
       TfliteTensorOutput(
-        name: 'class_scores',
-        shape: [1, classScores.length],
-        data: classScores,
+        name: 'latent',
+        shape: [1, latentSize],
+        data: List<double>.generate(latentSize, (index) => index / 10),
       ),
+      const TfliteTensorOutput(name: 'error', shape: [1, 1], data: [0.09]),
     ];
   }
 
@@ -43,81 +43,113 @@ class _FakeTfliteService implements TfliteService {
 }
 
 void main() {
-  group('DL-5 drawing preprocessing and output math', () {
-    test('provides digit and shape model choices with bundled assets', () {
-      expect(dl5Models, hasLength(4));
-      expect(
-        dl5Models.take(3).every((model) => model.task == Dl5Task.digit),
-        isTrue,
+  group('DL-5 input and inference math', () {
+    test('flattens the 28x28 input in row-major order and clips pixels', () {
+      final pixels = List<List<double>>.generate(
+        28,
+        (row) => List<double>.generate(
+          28,
+          (column) => row == 0 && column == 0
+              ? -0.5
+              : row == 0 && column == 1
+              ? 1.5
+              : (row * 28 + column) / 784,
+        ),
       );
-      expect(dl5Models.last.task, Dl5Task.shape);
-      expect(dl5Models.first.classes, hasLength(10));
-      expect(dl5Models.last.classes, ['Circle', 'Square', 'Triangle']);
-      expect(dl5Models.map((model) => model.assetPath).toSet(), hasLength(4));
-    });
+      final flat = flattenDl3Pixels(pixels);
 
-    test('resizes strokes to 28x28 normalized grayscale values', () {
-      final blank = preprocessDl5Strokes(const []);
-      final drawn = preprocessDl5Strokes([
-        const [Dl5Point(0.25, 0.5), Dl5Point(0.75, 0.5)],
-      ]);
-      final dot = preprocessDl5Strokes(const [
-        [Dl5Point(0.5, 0.5)],
-      ]);
-
-      expect(blank, isA<Float32List>());
-      expect(blank, hasLength(28 * 28));
-      expect(blank.every((value) => value == 0), isTrue);
-      expect(drawn, hasLength(28 * 28));
-      expect(drawn.any((value) => value > 0), isTrue);
-      expect(drawn.every((value) => value >= 0 && value <= 1), isTrue);
-      expect(drawn.any((value) => value == 1), isTrue);
-      expect(dot.any((value) => value > 0), isTrue);
-    });
-
-    test('parses feature maps and sorts the chosen model output scores', () {
-      final model = dl5Models.last;
-      final result = parseDl5Outputs([
-        const TfliteTensorOutput(
-          name: 'features',
-          shape: [1, 2, 2, 2],
-          data: [0, 2, 2, 4, 4, 6, 6, 8],
-        ),
-        const TfliteTensorOutput(
-          name: 'classes',
-          shape: [1, 3],
-          data: [0.2, 0.3, 0.5],
-        ),
-      ], model);
-
-      expect(result.featureMaps, hasLength(1));
-      expect(result.featureMaps.first.spatialValues, [1, 3, 5, 7]);
-      expect(result.predictions.map((prediction) => prediction.label), [
-        'Triangle',
-        'Square',
-        'Circle',
-      ]);
-      expect(result.predictions.first.score, 0.5);
-      expect(() => parseDl5Outputs(const [], model), throwsStateError);
+      expect(flat, hasLength(784));
+      expect(flat[0], 0);
+      expect(flat[1], 1);
+      expect(flat[28], closeTo(28 / 784, 1e-12));
+      expect(flat.every((value) => value >= 0 && value <= 1), isTrue);
       expect(
-        () => parseDl5Outputs([
-          const TfliteTensorOutput(
-            name: 'invalid',
-            shape: [1, 2],
-            data: [0.2, 0.8],
+        () => flattenDl3Pixels(const [
+          [0, 1],
+        ]),
+        throwsArgumentError,
+      );
+      expect(
+        () => flattenDl3Pixels(
+          List<List<double>>.generate(
+            28,
+            (index) => List<double>.filled(28, index == 0 ? double.nan : 0),
           ),
-        ], model),
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test('model presets and output shapes match all nine bundled variants', () {
+      expect(dl3ModelChoices, hasLength(9));
+      expect(dl3ModelChoices.map((choice) => choice.latentSize).toSet(), {
+        2,
+        8,
+        32,
+      });
+      expect(
+        dl3ModelChoices.map((choice) => choice.assetPath).toSet(),
+        hasLength(9),
+      );
+
+      final result = parseDl3Outputs([
+        TfliteTensorOutput(
+          name: 'reconstruction',
+          shape: const [1, 784],
+          data: List<double>.filled(784, 0.5),
+        ),
+        const TfliteTensorOutput(
+          name: 'latent',
+          shape: [1, 8],
+          data: [0, 1, 2, 3, 4, 5, 6, 7],
+        ),
+        const TfliteTensorOutput(name: 'mse', shape: [1, 1], data: [0.05]),
+      ], latentSize: 8);
+      expect(result.reconstruction, hasLength(784));
+      expect(result.latent, [0, 1, 2, 3, 4, 5, 6, 7]);
+      expect(result.error, 0.05);
+      expect(dl3IsAnomaly(0.05, 0.05), isFalse);
+      expect(dl3IsAnomaly(0.050001, 0.05), isTrue);
+
+      expect(() => parseDl3Outputs(const [], latentSize: 8), throwsStateError);
+      expect(
+        () => parseDl3Outputs([
+          TfliteTensorOutput(
+            name: 'reconstruction-a',
+            shape: const [1, 784],
+            data: List<double>.filled(784, 0),
+          ),
+          TfliteTensorOutput(
+            name: 'reconstruction-b',
+            shape: const [1, 784],
+            data: List<double>.filled(784, 0),
+          ),
+        ], latentSize: 8),
         throwsStateError,
       );
+    });
+
+    test('bundled demo samples are valid 28x28 inputs', () async {
+      final samples = await loadDl3Samples();
+      expect(samples, hasLength(14));
+      expect(samples.first.id, 'digit_0');
+      expect(samples.where((sample) => sample.kind == 'unusual'), hasLength(4));
+      expect(
+        samples.every(
+          (sample) => flattenDl3Pixels(sample.pixels).length == 784,
+        ),
+        isTrue,
+      );
+      expect(samples.last.displayName, 'Unusual · unusual_bag');
     });
   });
 
   group('DL-5 curriculum and wiring', () {
-    test('preserves metadata and provides complete lab content', () {
-      expect(dl5Experiment.id, 37);
+    test('preserves metadata and provides the complete lab content', () {
+      expect(dl5Experiment.id, 35);
       expect(dl5Experiment.code, 'DL-5');
       expect(dl5Experiment.stage, StageId.dl);
-      expect(dl5Experiment.slug, 'dl-5-cnn-image-classification');
+      expect(dl5Experiment.slug, 'dl-5-cnn-feature-map-visualization');
       expect(dl5Experiment.simStatus, SimStatus.live);
       expect(dl5Experiment.simulationBuilder, isNotNull);
       expect(dl5Experiment.theory, hasLength(4));
@@ -126,10 +158,10 @@ void main() {
       expect(dl5Experiment.postTest, hasLength(10));
       expect(dl5Experiment.references, hasLength(3));
       expect(dl5Experiment.glossary.map((term) => term.term), [
-        '2D Convolution',
-        'Max Pooling',
-        'Channel Depth',
-        'Logits / Softmax',
+        'Encoder / Decoder',
+        'Bottleneck',
+        'Denoising Autoencoder',
+        'Reconstruction Error',
       ]);
 
       for (final question in [
@@ -143,10 +175,10 @@ void main() {
     });
   });
 
-  group('DL-5 on-device classification UI', () {
+  group('DL-5 autoencoder inference UI', () {
     for (final size in [const Size(320, 568), const Size(412, 915)]) {
       testWidgets(
-        'draws, classifies, and switches model at ${size.width.toInt()}x${size.height.toInt()}',
+        'runs a selected model without mobile overflow at ${size.width.toInt()}x${size.height.toInt()}',
         (tester) async {
           tester.view.physicalSize = size;
           tester.view.devicePixelRatio = 1;
@@ -154,6 +186,9 @@ void main() {
             tester.view.resetPhysicalSize();
             tester.view.resetDevicePixelRatio();
           });
+
+          final samples = await tester.runAsync(loadDl3Samples);
+          expect(samples, isNotNull);
           final service = _FakeTfliteService();
 
           await tester.pumpWidget(
@@ -161,69 +196,58 @@ void main() {
               theme: buildTheme(),
               home: TfliteServiceScope(
                 service: service,
-                child: const Scaffold(
-                  body: SingleChildScrollView(child: Dl5Simulation()),
+                child: Scaffold(
+                  body: SingleChildScrollView(
+                    child: Dl3Simulation(samples: samples),
+                  ),
                 ),
               ),
             ),
           );
+          await tester.pump();
+          await tester.pump();
+
+          expect(find.text('Autoencoder Explorer'), findsOneWidget);
+          expect(find.text('Original input'), findsOneWidget);
+          expect(find.text('Latent representation'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+
+          final sampleDropdown = find.byType(DropdownButton<String>);
+          await tester.ensureVisible(sampleDropdown);
+          await tester.tap(sampleDropdown);
           await tester.pumpAndSettle();
-          expect(find.text('CNN Image Classification Lab'), findsOneWidget);
-          expect(
-            find.byKey(const ValueKey('dl5-drawing-canvas')),
-            findsOneWidget,
+          await tester.drag(
+            find.byType(Scrollable).last,
+            const Offset(0, -400),
           );
+          await tester.pumpAndSettle();
+          final unusualSample = find.text('Unusual · unusual_tshirt').last;
+          await tester.tap(unusualSample);
+          await tester.pumpAndSettle();
+          expect(find.text('Unusual · unusual_tshirt'), findsOneWidget);
           expect(tester.takeException(), isNull);
 
-          final canvas = find.byKey(const ValueKey('dl5-drawing-canvas'));
-          await tester.ensureVisible(canvas);
-          final canvasRect = tester.getRect(canvas);
-          await tester.dragFrom(
-            canvasRect.topLeft + Offset(40, canvasRect.height / 2),
-            Offset(canvasRect.width * 0.6, 0),
-          );
+          final reluOptions = find.text('ReLU');
+          await tester.ensureVisible(reluOptions.at(1));
+          await tester.tap(reluOptions.at(1));
           await tester.pumpAndSettle();
-          expect(find.text('Drawing ready'), findsOneWidget);
           expect(tester.takeException(), isNull);
 
-          final classify = find.byKey(const ValueKey('dl5-classify'));
-          await tester.ensureVisible(classify);
-          await tester.tap(classify);
-          await tester.pumpAndSettle();
-          expect(
-            service.lastAssetPath,
-            'assets/models/dl7/dl7_digit_c1.tflite',
-          );
-          expect(service.lastInput, isA<Float32List>());
-          final input = service.lastInput! as Float32List;
-          expect(input, hasLength(28 * 28));
-          expect(input.any((value) => value > 0), isTrue);
-          expect(find.text('1'), findsWidgets);
-          expect(find.byKey(const ValueKey('dl5-heatmap')), findsOneWidget);
-          expect(tester.takeException(), isNull);
+          final runButton = find.byKey(const ValueKey('dl5-run'));
+          await tester.ensureVisible(runButton);
+          await tester.tap(runButton);
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 100));
 
-          final shapeModel = find.text('Shape CNN-C2');
-          await tester.ensureVisible(shapeModel);
-          await tester.tap(shapeModel);
-          await tester.pumpAndSettle();
-          expect(find.text('Triangle'), findsNothing);
-          expect(tester.takeException(), isNull);
-
-          await tester.ensureVisible(classify);
-          await tester.tap(classify);
-          await tester.pumpAndSettle();
           expect(
             service.lastAssetPath,
-            'assets/models/dl7/dl7_shape_c2.tflite',
+            'assets/models/dl5/dl5_ae_b8_relu.tflite',
           );
-          expect(find.text('Triangle'), findsWidgets);
-          expect(tester.takeException(), isNull);
-
-          final clear = find.byKey(const ValueKey('dl5-clear'));
-          await tester.ensureVisible(clear);
-          await tester.tap(clear);
-          await tester.pumpAndSettle();
-          expect(find.text('Triangle'), findsNothing);
+          expect(service.lastInput, hasLength(784));
+          expect(find.text('0.090000'), findsOneWidget);
+          expect(find.text('Unusual reconstruction error'), findsOneWidget);
+          expect(find.text('8-dimensional compressed vector'), findsOneWidget);
+          expect(find.text('Reconstructed output'), findsOneWidget);
           expect(tester.takeException(), isNull);
         },
       );

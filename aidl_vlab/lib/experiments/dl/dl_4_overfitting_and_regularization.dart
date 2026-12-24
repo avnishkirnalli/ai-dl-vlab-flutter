@@ -6,12 +6,12 @@ import 'dl_2_sim.dart';
 Widget _buildSimulation(BuildContext context, Experiment experiment) =>
     const Dl2Simulation();
 
-const Experiment dl2Experiment = Experiment(
+const Experiment dl4Experiment = Experiment(
   id: 34,
-  code: 'DL-2',
+  code: 'DL-4',
   stage: StageId.dl,
   simStatus: SimStatus.live,
-  slug: 'dl-2-overfitting-and-regularization',
+  slug: 'dl-4-overfitting-and-regularization',
   title: 'Overfitting and Regularization',
   tagline: 'Tame polynomial variance with L1 and L2 penalties',
   level: 'Intermediate',
@@ -25,8 +25,8 @@ const Experiment dl2Experiment = Experiment(
     'Apply L1 vs L2 regularization penalties across high-degree polynomials',
     'Tune regularization strength lambda to minimize validation error',
   ],
-  prerequisites: ['SC-4', 'ML-2', 'ML-7'],
-  unlocks: ['DL-3', 'DL-4'],
+  prerequisites: ['DL-2', 'ML-2'],
+  unlocks: ['DL-5', 'DL-6'],
   theory: [
     TheorySection(
       'Polynomial model complexity',

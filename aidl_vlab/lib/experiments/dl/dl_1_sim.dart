@@ -139,7 +139,7 @@ class _Dl1SimulationState extends State<Dl1Simulation> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'DEEP LEARNING · DL-1',
+                  'DEEP LEARNING · DL-3',
                   style: TextStyle(
                     color: AppColors.maroon,
                     fontSize: 11,
@@ -303,7 +303,7 @@ class _Dl1SimulationState extends State<Dl1Simulation> {
                   ],
                 ),
                 Slider(
-                  key: const ValueKey('dl1-progress-slider'),
+                  key: const ValueKey('dl3-progress-slider'),
                   value: _selectedStep.toDouble(),
                   min: 0,
                   max: _epochs.toDouble(),

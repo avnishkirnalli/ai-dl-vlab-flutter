@@ -3,14 +3,14 @@ import 'package:flutter/material.dart';
 import '../../data/models.dart';
 import 'dl_7_sim.dart';
 
-/// DL-7 — Independent experiment unit.
+/// DL-9 — Independent experiment unit.
 /// Live masked-language inference and self-attention visualization.
-const Experiment dl7Experiment = Experiment(
+const Experiment dl9Experiment = Experiment(
   id: 39,
-  code: 'DL-7',
+  code: 'DL-9',
   stage: StageId.dl,
   simStatus: SimStatus.live,
-  slug: 'dl-7-transformer-attention-mechanism-visualizer',
+  slug: 'dl-9-transformer-attention-mechanism-visualizer',
   title: 'Transformer Attention Mechanism Visualizer',
   tagline: 'Predict [MASK] tokens and inspect 4 attention heads',
   level: 'Advanced',
@@ -24,7 +24,7 @@ const Experiment dl7Experiment = Experiment(
     'Predict masked tokens from contextual transformer logits and substitute predictions',
     'Inspect how attention temperature sharpens or softens 12x12 head weights',
   ],
-  prerequisites: ['MA-6', 'ST-8', 'SC-4', 'DL-1'],
+  prerequisites: ['DL-2', 'DL-6'],
   unlocks: ['AI-8'],
   glossary: [
     GlossaryTerm(

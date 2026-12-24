@@ -3,16 +3,16 @@ import 'package:flutter/material.dart';
 import '../../data/models.dart';
 import 'dl_4_sim.dart';
 
-/// DL-4 — Independent experiment unit.
+/// DL-6 — Independent experiment unit.
 /// Live MobileNetV2 feature-map visualization with on-device TFLite inference.
-const Experiment dl4Experiment = Experiment(
+const Experiment dl6Experiment = Experiment(
   id: 36,
-  code: 'DL-4',
+  code: 'DL-6',
   stage: StageId.dl,
   simStatus: SimStatus.live,
-  slug: 'dl-4-cnn-feature-map-visualization-mobilenetv2',
-  title: 'CNN Feature Map Visualization (MobileNetV2)',
-  tagline: 'Inspect live MobileNetV2 layers and Top-5 classes',
+  slug: 'dl-6-attention-mechanism-visualizer',
+  title: 'Attention Mechanism Visualizer',
+  tagline: 'Inspect MobileNetV2 feature maps and Top-5 classes',
   level: 'Advanced',
   topic: 'Deep Learning',
   minutes: 25,
@@ -24,8 +24,8 @@ const Experiment dl4Experiment = Experiment(
     'Interpret spatial vs channel hierarchy from 112x112 early edges to 7x7x320 semantics',
     'Read Top-5 Softmax class probabilities from ImageNet logits',
   ],
-  prerequisites: ['MA-1', 'SC-4', 'DL-1', 'DL-2'],
-  unlocks: ['DL-5', 'DL-6'],
+  prerequisites: ['DL-2', 'DL-3', 'DL-4', 'MA-1'],
+  unlocks: ['DL-7'],
   glossary: [
     GlossaryTerm(
       'MobileNetV2',

@@ -6,12 +6,12 @@ import 'dl_1_sim.dart';
 Widget _buildSimulation(BuildContext context, Experiment experiment) =>
     const Dl1Simulation();
 
-const Experiment dl1Experiment = Experiment(
+const Experiment dl3Experiment = Experiment(
   id: 33,
-  code: 'DL-1',
+  code: 'DL-3',
   stage: StageId.dl,
   simStatus: SimStatus.live,
-  slug: 'dl-1-optimizers-and-learning-rate-comparison',
+  slug: 'dl-3-optimizers-and-learning-rate-comparison',
   title: 'Optimizers and Learning Rate Comparison',
   tagline: 'Compare SGD, Momentum, RMSProp, and Adam',
   level: 'Intermediate',
@@ -25,8 +25,8 @@ const Experiment dl1Experiment = Experiment(
     'Tune learning rate and training steps to balance speed vs oscillation',
     'Explain adaptive per-parameter step scaling in RMSProp and Adam',
   ],
-  prerequisites: ['MA-5', 'ST-7', 'SC-4'],
-  unlocks: ['DL-3', 'DL-4', 'DL-7', 'AI-8'],
+  prerequisites: ['DL-2', 'MA-5'],
+  unlocks: ['DL-6'],
   theory: [
     TheorySection(
       'Loss landscapes and gradients',

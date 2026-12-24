@@ -6,14 +6,14 @@ import 'dl_3_sim.dart';
 Widget _buildSimulation(BuildContext context, Experiment experiment) =>
     const Dl3Simulation();
 
-const Experiment dl3Experiment = Experiment(
+const Experiment dl5Experiment = Experiment(
   id: 35,
-  code: 'DL-3',
+  code: 'DL-5',
   stage: StageId.dl,
   simStatus: SimStatus.live,
-  slug: 'dl-3-autoencoders',
-  title: 'Autoencoders',
-  tagline: 'Compress MNIST digits and flag anomalies via TFLite',
+  slug: 'dl-5-cnn-feature-map-visualization',
+  title: 'CNN Feature Map Visualization',
+  tagline: 'Explore the website autoencoder reconstruction simulation',
   level: 'Advanced',
   topic: 'Deep Learning',
   minutes: 25,
@@ -25,7 +25,7 @@ const Experiment dl3Experiment = Experiment(
     'Compare Linear, ReLU, and Denoising (DAE) autoencoder reconstructions',
     'Detect out-of-distribution Fashion-MNIST anomalies via MSE thresholds',
   ],
-  prerequisites: ['MA-1', 'SC-4', 'DL-1', 'DL-2'],
+  prerequisites: ['ML-3', 'ML-5', 'DL-2', 'DL-4'],
   unlocks: [],
   theory: [
     TheorySection(

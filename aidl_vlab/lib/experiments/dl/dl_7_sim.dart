@@ -185,7 +185,7 @@ class _Dl7SimulationState extends State<Dl7Simulation> {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   const Text(
-                    'DEEP LEARNING · DL-7',
+                    'DEEP LEARNING · DL-9',
                     style: TextStyle(
                       color: AppColors.maroon,
                       fontSize: 11,
@@ -230,7 +230,7 @@ class _Dl7SimulationState extends State<Dl7Simulation> {
               _sectionHeading('Sentence input', 'Use [MASK] to hide one word.'),
               const SizedBox(height: 10),
               TextField(
-                key: const ValueKey('dl7-sentence-input'),
+                key: const ValueKey('dl9-sentence-input'),
                 controller: _sentenceController,
                 minLines: 2,
                 maxLines: 3,
@@ -264,7 +264,7 @@ class _Dl7SimulationState extends State<Dl7Simulation> {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   FilledButton.icon(
-                    key: const ValueKey('dl7-run'),
+                    key: const ValueKey('dl9-run'),
                     onPressed: _running ? null : () => _runModel(assets),
                     icon: _running
                         ? const SizedBox(
@@ -313,7 +313,7 @@ class _Dl7SimulationState extends State<Dl7Simulation> {
                 children: [
                   for (var index = 0; index < assets.examples.length; index++)
                     OutlinedButton(
-                      key: ValueKey('dl7-example-$index'),
+                      key: ValueKey('dl9-example-$index'),
                       onPressed: () => _loadExample(assets.examples[index]),
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size(0, 38),
@@ -353,21 +353,21 @@ class _Dl7SimulationState extends State<Dl7Simulation> {
                     ),
                   ),
                   DropdownButton<int>(
-                    key: const ValueKey('dl7-top-count'),
+                    key: const ValueKey('dl9-top-count'),
                     value: _topCount,
                     items: const [
                       DropdownMenuItem(
-                        key: ValueKey('dl7-count-3'),
+                        key: ValueKey('dl9-count-3'),
                         value: 3,
                         child: Text('3'),
                       ),
                       DropdownMenuItem(
-                        key: ValueKey('dl7-count-5'),
+                        key: ValueKey('dl9-count-5'),
                         value: 5,
                         child: Text('5'),
                       ),
                       DropdownMenuItem(
-                        key: ValueKey('dl7-count-10'),
+                        key: ValueKey('dl9-count-10'),
                         value: 10,
                         child: Text('10'),
                       ),
@@ -424,7 +424,7 @@ class _Dl7SimulationState extends State<Dl7Simulation> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Slider(
-                      key: const ValueKey('dl7-temperature'),
+                      key: const ValueKey('dl9-temperature'),
                       value: _temperature,
                       min: 0.2,
                       max: 2,
@@ -514,7 +514,7 @@ class _Dl7SimulationState extends State<Dl7Simulation> {
     final gridWidth =
         sideWidth + dl7AttentionSequenceLength * (cellWidth + gap);
     return SingleChildScrollView(
-      key: const ValueKey('dl7-attention-scroll'),
+      key: const ValueKey('dl9-attention-scroll'),
       scrollDirection: Axis.horizontal,
       child: SizedBox(
         width: gridWidth,
@@ -571,7 +571,7 @@ class _Dl7SimulationState extends State<Dl7Simulation> {
   }
 
   Widget _matrixToken(String token, double width, int index) => Container(
-    key: ValueKey('dl7-token-label-$index'),
+    key: ValueKey('dl9-token-label-$index'),
     width: width,
     height: 32,
     margin: const EdgeInsets.only(right: 3),
@@ -602,7 +602,7 @@ class _Dl7SimulationState extends State<Dl7Simulation> {
     return Tooltip(
       message: 'Attention: ${(intensity * 100).toStringAsFixed(1)}%',
       child: Container(
-        key: ValueKey('dl7-attention-cell-$row-$column'),
+        key: ValueKey('dl9-attention-cell-$row-$column'),
         width: 38,
         height: 32,
         margin: const EdgeInsets.only(right: 3),
@@ -629,7 +629,7 @@ class _Dl7SimulationState extends State<Dl7Simulation> {
   Widget _predictionButton(int rank, Dl7Prediction prediction) => Padding(
     padding: const EdgeInsets.only(bottom: 8),
     child: OutlinedButton(
-      key: ValueKey('dl7-prediction-${prediction.token}'),
+      key: ValueKey('dl9-prediction-${prediction.token}'),
       onPressed: () => _usePrediction(prediction.token),
       style: OutlinedButton.styleFrom(
         minimumSize: const Size(0, 44),
@@ -714,7 +714,7 @@ class _Dl7SimulationState extends State<Dl7Simulation> {
         ? AppColors.muted
         : AppColors.maroonDark;
     return Container(
-      key: ValueKey('dl7-token-$index'),
+      key: ValueKey('dl9-token-$index'),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       decoration: BoxDecoration(
         color: background,

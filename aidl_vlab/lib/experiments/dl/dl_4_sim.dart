@@ -122,7 +122,7 @@ class _Dl4SimulationState extends State<Dl4Simulation> {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         const Text(
-                          'DEEP LEARNING · DL-4',
+                          'DEEP LEARNING · DL-6',
                           style: TextStyle(
                             color: AppColors.maroon,
                             fontSize: 11,
@@ -171,7 +171,7 @@ class _Dl4SimulationState extends State<Dl4Simulation> {
                         aspectRatio: 1.35,
                         child: Image.asset(
                           dl4SampleAsset(_selectedSample),
-                          key: ValueKey('dl4-preview-$_selectedSample'),
+                          key: ValueKey('dl6-preview-$_selectedSample'),
                           fit: BoxFit.cover,
                           errorBuilder: (context, error, stackTrace) =>
                               const ColoredBox(
@@ -188,7 +188,7 @@ class _Dl4SimulationState extends State<Dl4Simulation> {
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<int>(
-                      key: const ValueKey('dl4-sample-select'),
+                      key: const ValueKey('dl6-sample-select'),
                       initialValue: _selectedSample,
                       isExpanded: true,
                       decoration: const InputDecoration(
@@ -243,7 +243,7 @@ class _Dl4SimulationState extends State<Dl4Simulation> {
                     SizedBox(
                       width: double.infinity,
                       child: FilledButton.icon(
-                        key: const ValueKey('dl4-run'),
+                        key: const ValueKey('dl6-run'),
                         onPressed: _running
                             ? null
                             : () => _runInference(labels),
@@ -332,7 +332,7 @@ class _Dl4SimulationState extends State<Dl4Simulation> {
                             index++
                           )
                             ChoiceChip(
-                              key: ValueKey('dl4-feature-$index'),
+                              key: ValueKey('dl6-feature-$index'),
                               label: Text(
                                 '${_result!.featureMaps[index].width} × ${_result!.featureMaps[index].height}',
                               ),
@@ -394,7 +394,7 @@ class _Dl4SimulationState extends State<Dl4Simulation> {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(14),
             child: CustomPaint(
-              key: const ValueKey('dl4-heatmap'),
+              key: const ValueKey('dl6-heatmap'),
               painter: _HeatmapPainter(feature),
             ),
           ),

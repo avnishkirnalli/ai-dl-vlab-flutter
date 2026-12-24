@@ -122,7 +122,7 @@ class _Dl5SimulationState extends State<Dl5Simulation> {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     const Text(
-                      'DEEP LEARNING · DL-5',
+                      'DEEP LEARNING · DL-7',
                       style: TextStyle(
                         color: AppColors.maroon,
                         fontSize: 11,
@@ -221,7 +221,7 @@ class _Dl5SimulationState extends State<Dl5Simulation> {
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(8),
                         child: CustomPaint(
-                          key: const ValueKey('dl5-drawing-canvas'),
+                          key: const ValueKey('dl7-drawing-canvas'),
                           painter: _DrawingPainter(_strokes),
                           child: const SizedBox.expand(),
                         ),
@@ -235,19 +235,19 @@ class _Dl5SimulationState extends State<Dl5Simulation> {
                   runSpacing: 8,
                   children: [
                     OutlinedButton.icon(
-                      key: const ValueKey('dl5-clear'),
+                      key: const ValueKey('dl7-clear'),
                       onPressed: _running ? null : _clearDrawing,
                       icon: const Icon(Icons.delete_outline_rounded),
                       label: const Text('Clear'),
                     ),
                     OutlinedButton.icon(
-                      key: const ValueKey('dl5-reset'),
+                      key: const ValueKey('dl7-reset'),
                       onPressed: _running ? null : _clearDrawing,
                       icon: const Icon(Icons.restart_alt_rounded),
                       label: const Text('Reset canvas'),
                     ),
                     FilledButton.icon(
-                      key: const ValueKey('dl5-classify'),
+                      key: const ValueKey('dl7-classify'),
                       onPressed: _running ? null : _classifyDrawing,
                       icon: _running
                           ? const SizedBox(
@@ -390,7 +390,7 @@ class _Dl5SimulationState extends State<Dl5Simulation> {
                         index++
                       )
                         ChoiceChip(
-                          key: ValueKey('dl5-feature-$index'),
+                          key: ValueKey('dl7-feature-$index'),
                           label: Text(
                             '${_result!.featureMaps[index].width} × ${_result!.featureMaps[index].height}',
                           ),
@@ -494,7 +494,7 @@ class _Dl5SimulationState extends State<Dl5Simulation> {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(12),
             child: CustomPaint(
-              key: const ValueKey('dl5-heatmap'),
+              key: const ValueKey('dl7-heatmap'),
               painter: _FeatureMapPainter(feature),
             ),
           ),

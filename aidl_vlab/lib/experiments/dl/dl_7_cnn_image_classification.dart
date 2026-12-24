@@ -3,14 +3,14 @@ import 'package:flutter/material.dart';
 import '../../data/models.dart';
 import 'dl_5_sim.dart';
 
-/// DL-5 — Independent experiment unit.
+/// DL-7 — Independent experiment unit.
 /// Live digit and shape classification with bundled on-device TFLite models.
-const Experiment dl5Experiment = Experiment(
+const Experiment dl7Experiment = Experiment(
   id: 37,
-  code: 'DL-5',
+  code: 'DL-7',
   stage: StageId.dl,
   simStatus: SimStatus.live,
-  slug: 'dl-5-cnn-image-classification',
+  slug: 'dl-7-cnn-image-classification',
   title: 'CNN Image Classification',
   tagline: 'Draw digits and shapes for live TFLite conv maps',
   level: 'Advanced',
@@ -24,8 +24,8 @@ const Experiment dl5Experiment = Experiment(
     'Compare shallow C1 vs deeper C2/C3 CNN feature-map hierarchies',
     'Evaluate shape vs digit class probability distributions',
   ],
-  prerequisites: ['SC-4', 'DL-4'],
-  unlocks: ['DL-6'],
+  prerequisites: ['DL-2', 'DL-5'],
+  unlocks: ['DL-8'],
   glossary: [
     GlossaryTerm(
       '2D Convolution',

@@ -94,14 +94,14 @@ Future<Dl7Assets> loadDl7Assets() async {
   if (vocabJson is! Map<String, dynamic> ||
       examplesJson is! Map<String, dynamic>) {
     throw const FormatException(
-      'DL-7 vocabulary and examples must be objects.',
+      'DL-9 vocabulary and examples must be objects.',
     );
   }
 
   final rawTokens = vocabJson['tokens'];
   if (rawTokens is! List<dynamic> ||
       rawTokens.any((token) => token is! String)) {
-    throw const FormatException('DL-7 vocabulary tokens must be strings.');
+    throw const FormatException('DL-9 vocabulary tokens must be strings.');
   }
   final vocabulary = Dl7Vocabulary(
     tokens: List<String>.unmodifiable(rawTokens.cast<String>()),
@@ -116,20 +116,20 @@ Future<Dl7Assets> loadDl7Assets() async {
 
   final rawExamples = examplesJson['examples'];
   if (rawExamples is! List<dynamic>) {
-    throw const FormatException('DL-7 examples must be an array.');
+    throw const FormatException('DL-9 examples must be an array.');
   }
   final examples = <Dl7Example>[];
   for (final item in rawExamples) {
     if (item is! Map<String, dynamic> ||
         item['text'] is! String ||
         item['ids'] is! List<dynamic>) {
-      throw const FormatException('A DL-7 example is missing text or ids.');
+      throw const FormatException('A DL-9 example is missing text or ids.');
     }
     final ids = (item['ids'] as List<dynamic>)
         .map((value) {
           if (value is! int) {
             throw const FormatException(
-              'DL-7 example token IDs must be integers.',
+              'DL-9 example token IDs must be integers.',
             );
           }
           return value;
@@ -138,7 +138,7 @@ Future<Dl7Assets> loadDl7Assets() async {
     if (ids.length != vocabulary.maxLength ||
         ids.any((id) => id < 0 || id >= vocabulary.size)) {
       throw const FormatException(
-        'A DL-7 example does not match the vocabulary sequence shape.',
+        'A DL-9 example does not match the vocabulary sequence shape.',
       );
     }
     examples.add(
@@ -150,7 +150,7 @@ Future<Dl7Assets> loadDl7Assets() async {
     );
   }
   if (examples.isEmpty) {
-    throw const FormatException('DL-7 requires at least one example.');
+    throw const FormatException('DL-9 requires at least one example.');
   }
   return Dl7Assets(
     vocabulary: vocabulary,
@@ -161,7 +161,7 @@ Future<Dl7Assets> loadDl7Assets() async {
 int _requiredInt(Map<String, dynamic> json, String key) {
   final value = json[key];
   if (value is! int) {
-    throw FormatException('DL-7 vocabulary field "$key" must be an integer.');
+    throw FormatException('DL-9 vocabulary field "$key" must be an integer.');
   }
   return value;
 }
@@ -187,7 +187,7 @@ void _validateVocabulary(Dl7Vocabulary vocabulary) {
       vocabulary.tokens[vocabulary.sepId] != '[SEP]' ||
       vocabulary.tokens[vocabulary.unkId] != '[UNK]') {
     throw const FormatException(
-      'DL-7 special token IDs do not match the vocabulary.',
+      'DL-9 special token IDs do not match the vocabulary.',
     );
   }
 }
