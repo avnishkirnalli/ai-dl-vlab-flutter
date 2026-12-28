@@ -54,6 +54,13 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text('Prof. Dhananjay R. Kalbande'), findsOneWidget);
       expect(find.text('Founder & Mentor'), findsOneWidget);
+      expect(find.text('CURRENT TEAM (2026-2027)'), findsOneWidget);
+      expect(find.text('Arya Kadam'), findsOneWidget);
+
+      await tester.drag(find.byType(ListView), const Offset(0, -1200));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('Avnish Kirnalli'), findsOneWidget);
       expect(find.text('Rajas Bhope'), findsOneWidget);
     });
 

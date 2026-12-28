@@ -36,6 +36,23 @@ class TeamMember {
   });
 }
 
+/// Fallback 2026-2027 current team list mirroring website commit `581d118`
+/// (with corrected spelling for Avnish Kirnalli). Used when live Supabase has
+/// no published `current` rows yet.
+const List<TeamMember> _currentTeam2026 = [
+  TeamMember(fullName: 'Arya Kadam', teamCategory: 'development', membershipStatus: 'current'),
+  TeamMember(fullName: 'Advait Parab', teamCategory: 'development', membershipStatus: 'current'),
+  TeamMember(fullName: 'Divya Shelke', teamCategory: 'development', membershipStatus: 'current'),
+  TeamMember(fullName: 'Vaishnavi Gaikwad', teamCategory: 'development', membershipStatus: 'current'),
+  TeamMember(fullName: 'Nupur Rasalkar', teamCategory: 'development', membershipStatus: 'current'),
+  TeamMember(fullName: 'Shreya Gurav', teamCategory: 'development', membershipStatus: 'current'),
+  TeamMember(fullName: 'Snehal Pawar', teamCategory: 'development', membershipStatus: 'current'),
+  TeamMember(fullName: 'Miwa Dharod', teamCategory: 'development', membershipStatus: 'current'),
+  TeamMember(fullName: 'Sanjana Pillai', teamCategory: 'development', membershipStatus: 'current'),
+  TeamMember(fullName: 'Anirudh Saraf', teamCategory: 'development', membershipStatus: 'current'),
+  TeamMember(fullName: 'Avnish Kirnalli', teamCategory: 'development', membershipStatus: 'current'),
+];
+
 class TeamData {
   final List<TeamFaculty> faculty;
   final List<TeamMember> members;
@@ -175,9 +192,10 @@ class _TeamScreenState extends State<TeamScreen> {
             }
 
             final data = snapshot.data!;
-            final current = data.members
+            final liveCurrent = data.members
                 .where((m) => m.membershipStatus == 'current')
                 .toList();
+            final current = liveCurrent.isNotEmpty ? liveCurrent : _currentTeam2026;
             final past = data.members
                 .where((m) => m.membershipStatus == 'past')
                 .toList();
@@ -195,26 +213,11 @@ class _TeamScreenState extends State<TeamScreen> {
                   const SizedBox(height: 6),
                 ],
                 if (current.isNotEmpty) ...[
-                  const _Kicker('CURRENT TEAM'),
+                  const _Kicker('CURRENT TEAM (2026-2027)'),
                   const SizedBox(height: 8),
-                  for (final cat in const ['development', 'ml', 'content_development']) ...[
-                    if (current.any((m) => m.teamCategory == cat)) ...[
-                      Padding(
-                        padding: const EdgeInsets.only(top: 6, bottom: 8),
-                        child: Text(
-                          _categoryLabel(cat),
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.ink,
-                          ),
-                        ),
-                      ),
-                      for (final m in current.where((x) => x.teamCategory == cat)) ...[
-                        _MemberTile(member: m),
-                        const SizedBox(height: 8),
-                      ],
-                    ],
+                  for (final m in current) ...[
+                    _MemberTile(member: m),
+                    const SizedBox(height: 8),
                   ],
                   const SizedBox(height: 10),
                 ],
@@ -226,7 +229,7 @@ class _TeamScreenState extends State<TeamScreen> {
                     const SizedBox(height: 8),
                   ],
                 ],
-                if (data.faculty.isEmpty && data.members.isEmpty)
+                if (data.faculty.isEmpty && current.isEmpty && past.isEmpty)
                   const AppCard(
                     padding: EdgeInsets.all(20),
                     child: Text(
