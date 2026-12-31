@@ -35,7 +35,7 @@ void main() {
   group('DL-8 curriculum and wiring', () {
     test('preserves metadata and provides the complete lab content', () {
       expect(dl8Experiment.id, 38);
-      expect(dl8Experiment.code, 'DL-8');
+      expect(dl8Experiment.code, 'DL-6');
       expect(dl8Experiment.stage, StageId.dl);
       expect(dl8Experiment.slug, 'dl-8-inception-resnet-feature-visualization');
       expect(dl8Experiment.simStatus, SimStatus.precomputed);

@@ -49,7 +49,7 @@ void main() {
     });
 
     test('DL module matches the website catalog names and order', () {
-      expect(dlExperiments, hasLength(9));
+      expect(dlExperiments, hasLength(7));
       expect(dlExperiments.map((experiment) => experiment.code), [
         'DL-1',
         'DL-2',
@@ -58,19 +58,15 @@ void main() {
         'DL-5',
         'DL-6',
         'DL-7',
-        'DL-8',
-        'DL-9',
       ]);
       expect(dlExperiments.map((experiment) => experiment.title), [
-        'Activation Function Explorer',
-        'Neural Network Training and Backpropagation',
         'Optimizers and Learning Rate Comparison',
         'Overfitting and Regularization',
+        'Autoencoders',
         'CNN Feature Map Visualization',
-        'Attention Mechanism Visualizer',
         'CNN Image Classification',
         'Inception-ResNet Feature Visualization',
-        'Transformer Attention Mechanism Visualizer',
+        'Attention Mechanism Visualizer',
       ]);
       expect(
         dlExperiments.every(

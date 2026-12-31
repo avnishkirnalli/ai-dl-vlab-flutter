@@ -125,7 +125,7 @@ void main() {
   group('DL-6 curriculum and wiring', () {
     test('preserves metadata and provides complete lab content', () {
       expect(dl6Experiment.id, 36);
-      expect(dl6Experiment.code, 'DL-6');
+      expect(dl6Experiment.code, 'DL-4');
       expect(dl6Experiment.stage, StageId.dl);
       expect(dl6Experiment.slug, 'dl-6-attention-mechanism-visualizer');
       expect(dl6Experiment.simStatus, SimStatus.live);

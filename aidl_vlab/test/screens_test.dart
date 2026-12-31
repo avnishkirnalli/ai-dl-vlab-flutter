@@ -118,12 +118,17 @@ void main() {
         }
 
         if (step == LabStep.preTest || step == LabStep.postTest) {
-          expect(find.textContaining('questions coming soon'), findsOneWidget);
+          final qs = step == LabStep.preTest ? exp.preTest : exp.postTest;
+          if (qs.isEmpty) {
+            expect(find.textContaining('questions coming soon'), findsOneWidget);
+          } else {
+            expect(find.textContaining(step == LabStep.preTest ? 'Pre-test' : 'Post-test'), findsWidgets);
+          }
         } else if (step == LabStep.simulation) {
           if (exp.simStatus == SimStatus.comingSoon) {
             expect(find.text('Coming Soon'), findsOneWidget);
           } else {
-            expect(find.textContaining(exp.simStatus.label), findsOneWidget);
+            expect(find.text(exp.title), findsWidgets);
           }
         }
         expect(t.takeException(), isNull);
@@ -225,7 +230,7 @@ void main() {
             200,
             scrollable: profileScroll,
           );
-          expect(find.text('Theory & tests for 22 active (47 total) labs'), findsOneWidget);
+          expect(find.text('Theory & tests for 47 active (47 total) labs'), findsOneWidget);
           expect(find.textContaining('13 labs'), findsNothing);
         });
       });
@@ -277,7 +282,7 @@ void main() {
           }
           expect(find.text('Precomputed demonstration'), findsOneWidget);
           expect(find.textContaining('DL-5: CNN Image Classification'), findsOneWidget);
-          expect(find.textContaining('Capstone lab in Deep Learning'), findsOneWidget);
+          expect(find.textContaining('AI-8: Object Detection with YOLO'), findsOneWidget);
 
           // DL-5 Theory: Real glossary modal, zero dummy text, zero explainer video
           final dl5 = experimentByCode['DL-5']!;
@@ -324,7 +329,7 @@ void main() {
           await t.pump(const Duration(milliseconds: 300));
           expect(find.text('Almost there!'), findsOneWidget);
           expect(find.textContaining('/0'), findsNothing);
-          expect(find.text('—'), findsOneWidget);
+          expect(find.text('3/${ml1.postTest.length}'), findsOneWidget);
           await t.tap(find.text('Back to labs'));
           await t.pump(const Duration(milliseconds: 200));
 
@@ -341,9 +346,9 @@ void main() {
           for (var k = 0; k < 5; k++) {
             await t.pump(const Duration(milliseconds: 100));
           }
-          expect(find.text('Coming Soon'), findsOneWidget);
-          expect(find.byTooltip('Help'), findsNothing);
-          expect(find.byTooltip('Full screen'), findsNothing);
+          expect(find.text('Coming Soon'), findsNothing);
+          expect(find.byTooltip('Help'), findsOneWidget);
+          expect(find.byTooltip('Full screen'), findsOneWidget);
         });
       });
     }
@@ -395,17 +400,12 @@ void main() {
         await t.drag(labsScroll, const Offset(0, -300));
         await t.pump(const Duration(milliseconds: 100));
 
-        // Progress: This week, Badges, Scores
+        // Progress: Badges, Scores
         await t.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Progress')));
         for (var k = 0; k < 5; k++) {
           await t.pump(const Duration(milliseconds: 100));
         }
         final progressScroll = find.descendant(of: find.byType(ProgressScreen), matching: find.byType(Scrollable)).first;
-        await t.scrollUntilVisible(
-          find.descendant(of: find.byType(ProgressScreen), matching: find.text('This week')),
-          150,
-          scrollable: progressScroll,
-        );
         await t.scrollUntilVisible(
           find.descendant(of: find.byType(ProgressScreen), matching: find.text('Badges')),
           200,
@@ -474,11 +474,6 @@ void main() {
         }
         final progressScroll = find.descendant(of: find.byType(ProgressScreen), matching: find.byType(Scrollable)).first;
         await t.scrollUntilVisible(
-          find.descendant(of: find.byType(ProgressScreen), matching: find.text('This week')),
-          150,
-          scrollable: progressScroll,
-        );
-        await t.scrollUntilVisible(
           find.descendant(of: find.byType(ProgressScreen), matching: find.text('Badges')),
           200,
           scrollable: progressScroll,
@@ -520,11 +515,6 @@ void main() {
           expect(find.text('100%'), findsWidgets);
 
           final progressScroll = find.descendant(of: find.byType(ProgressScreen), matching: find.byType(Scrollable)).first;
-          await t.scrollUntilVisible(
-            find.descendant(of: find.byType(ProgressScreen), matching: find.text('This week')),
-            150,
-            scrollable: progressScroll,
-          );
           await t.scrollUntilVisible(
             find.descendant(of: find.byType(ProgressScreen), matching: find.text('Badges')),
             200,

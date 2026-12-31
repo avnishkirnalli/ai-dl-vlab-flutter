@@ -116,7 +116,7 @@ void main() {
   group('DL-4 curriculum and wiring', () {
     test('preserves metadata and provides the complete lab content', () {
       expect(dl4Experiment.id, 34);
-      expect(dl4Experiment.code, 'DL-4');
+      expect(dl4Experiment.code, 'DL-2');
       expect(dl4Experiment.stage, StageId.dl);
       expect(dl4Experiment.slug, 'dl-4-overfitting-and-regularization');
       expect(dl4Experiment.simStatus, SimStatus.live);

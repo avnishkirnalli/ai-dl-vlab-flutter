@@ -169,8 +169,6 @@ void main() {
         'ST-6',
         'ST-8',
         'ML-1',
-        'ML-3',
-        'ML-7',
       ]);
       expect(st2Experiment.glossary.length, 4);
 

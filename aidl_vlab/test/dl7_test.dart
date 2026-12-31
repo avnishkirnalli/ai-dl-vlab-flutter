@@ -115,7 +115,7 @@ void main() {
   group('DL-7 curriculum and wiring', () {
     test('preserves metadata and provides complete lab content', () {
       expect(dl7Experiment.id, 37);
-      expect(dl7Experiment.code, 'DL-7');
+      expect(dl7Experiment.code, 'DL-5');
       expect(dl7Experiment.stage, StageId.dl);
       expect(dl7Experiment.slug, 'dl-7-cnn-image-classification');
       expect(dl7Experiment.simStatus, SimStatus.live);

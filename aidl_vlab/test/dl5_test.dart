@@ -147,7 +147,7 @@ void main() {
   group('DL-5 curriculum and wiring', () {
     test('preserves metadata and provides the complete lab content', () {
       expect(dl5Experiment.id, 35);
-      expect(dl5Experiment.code, 'DL-5');
+      expect(dl5Experiment.code, 'DL-3');
       expect(dl5Experiment.stage, StageId.dl);
       expect(dl5Experiment.slug, 'dl-5-cnn-feature-map-visualization');
       expect(dl5Experiment.simStatus, SimStatus.live);

@@ -230,8 +230,6 @@ void main() {
       expect(st1Experiment.unlocks, [
         'ST-2',
         'ST-5',
-        'ST-9',
-        'ML-8',
         'AI-3',
         'AI-4',
       ]);

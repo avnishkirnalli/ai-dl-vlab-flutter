@@ -105,7 +105,7 @@ void main() {
   group('DL-3 curriculum and wiring', () {
     test('preserves metadata and provides the complete lab content', () {
       expect(dl3Experiment.id, 33);
-      expect(dl3Experiment.code, 'DL-3');
+      expect(dl3Experiment.code, 'DL-1');
       expect(dl3Experiment.stage, StageId.dl);
       expect(
         dl3Experiment.slug,
