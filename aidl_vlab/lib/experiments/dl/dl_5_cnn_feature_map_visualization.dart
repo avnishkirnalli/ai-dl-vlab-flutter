@@ -33,6 +33,7 @@ const Experiment dl5Experiment = Experiment(
       'An autoencoder learns an encoder that maps an input into a compact latent code and a decoder that reconstructs the input from that code.',
       equation: 'z = fₑ(x),   x̂ = f_d(z)',
       equationCaption: 'Encoding and reconstruction',
+      diagramId: 'dl3-fig1',
     ),
     TheorySection(
       'Bottleneck and reconstruction',

@@ -33,6 +33,7 @@ const Experiment dl4Experiment = Experiment(
       'A degree-d polynomial uses powers of the input up to d. Higher degree increases flexibility, but can also fit accidental noise instead of the underlying signal.',
       equation: 'ŷ(x) = w₀ + w₁x + w₂x² + ⋯ + w_d xᵈ',
       equationCaption: 'Polynomial prediction',
+      diagramId: 'dl2-fig1',
     ),
     TheorySection(
       'Training and validation error',

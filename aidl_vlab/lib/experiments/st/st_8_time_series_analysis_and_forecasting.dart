@@ -40,6 +40,7 @@ const Experiment st8Experiment = Experiment(
       'A time series can be split into three components: a smooth long-term Trend (T_t), a repeating Seasonal cycle (S_t) of period m, and an irregular Remainder (R_t). Additive decomposition suits roughly constant seasonal swings, while multiplicative decomposition suits swings that grow proportionally with the level of the series.',
       equation: 'Additive:  y_t = T_t + S_t + R_t\nMultiplicative:  y_t = T_t * S_t * R_t  (requires y_t > 0)',
       equationCaption: 'Centered moving averages isolate the trend before averaging seasonal deviations by phase.',
+      diagramId: 'st8-fig29',
     ),
     TheorySection(
       'Stationarity & the Augmented Dickey-Fuller (ADF) Test',

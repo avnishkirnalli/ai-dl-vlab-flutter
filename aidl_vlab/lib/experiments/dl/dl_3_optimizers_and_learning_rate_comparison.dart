@@ -33,6 +33,7 @@ const Experiment dl3Experiment = Experiment(
       'Training seeks parameter values that reduce a scalar loss. The gradient gives the local direction of steepest increase, so optimizers move against it. This surface includes a smooth bowl and a small periodic ripple.',
       equation: 'L(x,y) = 0.5(x−2)² + 0.3(y+1)² + 0.12 sin(2x) cos(2y)',
       equationCaption: 'The objective used in this experiment',
+      diagramId: 'dl1-fig1',
     ),
     TheorySection(
       'Stochastic Gradient Descent',

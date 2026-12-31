@@ -41,6 +41,7 @@ const Experiment st1Experiment = Experiment(
       equation: 'F(x) = P(X <= x),   P(a < X <= b) = F(b) - F(a) = integral_a^b f(x) dx',
       equationCaption:
           'Continuous probabilities come from areas under f(x), while discrete probabilities come from bar heights P(X = k).',
+      diagramId: 'st1-fig3',
     ),
     TheorySection(
       'Normal Distribution',

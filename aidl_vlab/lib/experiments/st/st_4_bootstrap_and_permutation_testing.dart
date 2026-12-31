@@ -53,6 +53,7 @@ const Experiment st4Experiment = Experiment(
       equation: 'SE_boot = sqrt((1 / (B - 1)) * sum_{b=1}^B (T*_b - T̄*)^2)',
       equationCaption:
           'Bootstrap approximates the sampling distribution of T around the observed estimate.',
+      diagramId: 'st4-fig15',
     ),
     TheorySection(
       '95% Percentile Confidence Intervals',

@@ -29,7 +29,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(theoryDiagramSpecs.length, 13);
+      expect(theoryDiagramSpecs.length, 29);
       expect(tester.takeException(), isNull);
     });
   }

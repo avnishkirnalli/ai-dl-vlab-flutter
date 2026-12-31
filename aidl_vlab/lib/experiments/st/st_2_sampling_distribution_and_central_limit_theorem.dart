@@ -54,6 +54,7 @@ const Experiment st2Experiment = Experiment(
       equation: 'E[X_bar] = mu,   SE = SD(X_bar) = sigma / sqrt(n)',
       equationCaption:
           'Sample averages stay unbiased at mu while their spread narrows by 1 / sqrt(n).',
+      diagramId: 'st2-fig8',
     ),
     TheorySection(
       'The Central Limit Theorem (CLT)',

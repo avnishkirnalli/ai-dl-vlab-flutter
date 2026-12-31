@@ -50,6 +50,7 @@ const Experiment dl9Experiment = Experiment(
       'Each query compares with all keys. Scores are scaled by the key dimension before softmax normalization, then used to combine value vectors.',
       equation: 'Attention(Q,K,V) = softmax(QKᵀ / √dₖ)V',
       equationCaption: 'Scaled dot-product attention',
+      diagramId: 'dl7-fig1',
     ),
     TheorySection(
       'Masked language modelling',

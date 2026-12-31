@@ -50,6 +50,7 @@ const Experiment dl6Experiment = Experiment(
       'A convolution applies learned filters across local image neighborhoods. Each output channel records the response of one learned filter at every spatial position.',
       equation: 'Y(i,j,k) = φ(ΣₐΣᵦΣc X(i+a,j+b,c) W(a,b,c,k) + bₖ)',
       equationCaption: 'Convolution, bias, and activation',
+      diagramId: 'dl4-fig1',
     ),
     TheorySection(
       'MobileNetV2 efficiency',

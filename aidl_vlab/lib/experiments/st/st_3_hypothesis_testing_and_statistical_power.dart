@@ -53,6 +53,7 @@ const Experiment st3Experiment = Experiment(
       equation: 'SE = sqrt(p0 * (1 - p0) / n),   z = (p_hat - p0) / SE',
       equationCaption:
           'Under H0, z follows approximately a standard Normal distribution N(0, 1).',
+      diagramId: 'st3-fig11',
     ),
     TheorySection(
       'Two-Sided p-Value and Significance Level (alpha)',

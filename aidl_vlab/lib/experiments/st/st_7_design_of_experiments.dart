@@ -38,6 +38,7 @@ const Experiment st7Experiment = Experiment(
     TheorySection(
       'Full Factorial 2^k Designs vs OFAT',
       'Testing one factor at a time (OFAT) holds all other factors constant and therefore cannot detect whether one factor\'s effect changes across levels of another factor. A 2^k full-factorial design tests all 2^k combinations of Low (-1) and High (+1) levels simultaneously, revealing both main effects and interactions.',
+      diagramId: 'st7-fig24',
     ),
     TheorySection(
       'Coded Model & Conventional Effects',

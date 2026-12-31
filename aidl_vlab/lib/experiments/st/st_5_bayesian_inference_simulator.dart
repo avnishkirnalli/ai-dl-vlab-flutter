@@ -53,6 +53,7 @@ const Experiment st5Experiment = Experiment(
       equation: 'p(theta | k, n) proportional to theta^k * (1 - theta)^(n - k) * p(theta)',
       equationCaption:
           'The posterior balances prior beliefs with the strength of observed evidence.',
+      diagramId: 'st5-fig19',
     ),
     TheorySection(
       'Beta-Binomial Conjugacy',

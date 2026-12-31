@@ -50,6 +50,7 @@ const Experiment dl7Experiment = Experiment(
       'A convolutional layer applies learned kernels to local neighborhoods. Each kernel produces a feature channel that responds to patterns such as edges or curves.',
       equation: 'Y(i,j,k) = φ(ΣₐΣᵦΣc X(i+a,j+b,c) W(a,b,c,k) + bₖ)',
       equationCaption: 'Convolution, bias, and activation',
+      diagramId: 'dl5-fig1',
     ),
     TheorySection(
       'Pooling and feature hierarchy',

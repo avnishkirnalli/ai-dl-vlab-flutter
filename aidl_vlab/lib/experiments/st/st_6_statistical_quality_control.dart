@@ -38,6 +38,7 @@ const Experiment st6Experiment = Experiment(
     TheorySection(
       'Common vs Special Causes of Variation',
       'Every physical or algorithmic process exhibits natural variability. Walter A. Shewhart (1931) introduced control charts to separate predictable background noise (common causes inherent to the system) from assignable disruptions (special causes such as tool wear or calibration drift) that require investigation.',
+      diagramId: 'st6-fig21',
     ),
     TheorySection(
       'Shewhart X-bar and R Control Limits',

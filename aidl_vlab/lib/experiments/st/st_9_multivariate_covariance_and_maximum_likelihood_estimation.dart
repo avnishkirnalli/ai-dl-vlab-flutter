@@ -42,6 +42,7 @@ const Experiment st9Experiment = Experiment(
       '1. Simple linear regression and Ordinary Least Squares (OLS)',
       'Simple linear regression models a continuous response y as a linear function of one predictor x plus random noise ε: yᵢ = β₀ + β₁xᵢ + εᵢ.\n\nOLS chooses β̂₀ and β̂₁ to minimise the sum of squared vertical residuals SSE = Σ (yᵢ − ŷᵢ)². The fitted line always passes through the centroid (x̄, ȳ), and the residuals eᵢ = yᵢ − ŷᵢ always sum to zero when an intercept is included.',
       equation: 'β̂₁ = Σ (xᵢ − x̄)(yᵢ − ȳ) / Σ (xᵢ − x̄)²  =  r · (s_y / s_x),   β̂₀ = ȳ − β̂₁ x̄',
+      diagramId: 'st9-fig1',
     ),
     TheorySection(
       '2. Multiple linear regression and the normal equations',

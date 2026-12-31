@@ -33,6 +33,7 @@ const Experiment dl8Experiment = Experiment(
       'Inception modules apply parallel convolutions at different receptive-field scales and concatenate their results. Residual connections add a shortcut around the transformed features to support deeper networks.',
       equation: 'y = F(x) + x',
       equationCaption: 'Residual shortcut connection',
+      diagramId: 'dl6-fig1',
     ),
     TheorySection(
       'Representations change with depth',
