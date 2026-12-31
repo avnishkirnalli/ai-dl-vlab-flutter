@@ -69,5 +69,5 @@ For detailed module-by-module tracking, see [status.md](status.md).
 ## Institution
 
 **Sardar Patel Institute of Technology (S.P.I.T.)**  
-Department of Computer Engineering / AI & Deep Learning Virtual Lab Initiative  
+Department of Computer Science and Engineering — AI & Deep Learning Virtual Lab Initiative  
 Mumbai, India
