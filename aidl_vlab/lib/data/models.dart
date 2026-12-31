@@ -55,7 +55,14 @@ class TheorySection {
   final String body;
   final String? equation;
   final String? equationCaption;
-  const TheorySection(this.heading, this.body, {this.equation, this.equationCaption});
+  final String? diagramId;
+  const TheorySection(
+    this.heading,
+    this.body, {
+    this.equation,
+    this.equationCaption,
+    this.diagramId,
+  });
 }
 
 class ProcedureStep {

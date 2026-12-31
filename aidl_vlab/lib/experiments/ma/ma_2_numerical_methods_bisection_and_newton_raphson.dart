@@ -44,11 +44,13 @@ const Experiment ma2Experiment = Experiment(
       '2. Bisection',
       'Bisection needs a continuous function and an interval [a, b] with f(a)·f(b) < 0. By the Intermediate Value Theorem a root lies inside. Each step takes the midpoint and keeps the half preserving the sign change. Bisection is slow but certain (linear convergence).',
       equation: 'c = (a + b)/2,   widthₙ = (b − a)/2ⁿ,   n ≥ log₂((b − a)/ε)',
+      diagramId: 'ma2-fig1',
     ),
     TheorySection(
       '3. Newton-Raphson',
       'Newton-Raphson replaces the curve by its tangent line at xₙ and jumps to where that line crosses the x-axis. Near a simple root, the error roughly squares each step (quadratic convergence), roughly doubling correct decimal digits per iteration.',
       equation: 'xₙ₊₁ = xₙ − f(xₙ) / f′(xₙ),   eₙ₊₁ ≈ (f″(r)/(2f′(r))) · eₙ²',
+      diagramId: 'ma2-fig2',
     ),
     TheorySection(
       '4. Comparison',

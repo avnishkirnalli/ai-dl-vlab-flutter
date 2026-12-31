@@ -9,6 +9,7 @@ import '../sims/sim_registry.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/theory_diagrams.dart';
 import '../widgets/quiz.dart';
 
 void openExperiment(BuildContext context, Experiment exp, {LabStep? step}) {
@@ -644,6 +645,7 @@ class _TheoryView extends StatelessWidget {
             const SizedBox(height: 10),
             Text(s.body, style: Theme.of(context).textTheme.bodyLarge),
             if (s.equation != null) ...[const SizedBox(height: 12), _Equation(s.equation!, s.equationCaption)],
+            if (s.diagramId != null) ...[const SizedBox(height: 12), TheoryDiagramCard(diagramId: s.diagramId!)],
             const SizedBox(height: 24),
           ],
         const _H('Key terms', Icons.key_rounded),

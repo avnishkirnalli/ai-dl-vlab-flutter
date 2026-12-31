@@ -40,6 +40,7 @@ const Experiment ma5Experiment = Experiment(
       '1. Convex functions',
       'A function is convex if the straight line between any two points on its graph stays on or above the graph. Equivalently, its Hessian H is positive semidefinite everywhere. Every local minimum of a convex function is a global minimum.',
       equation: 'f(θx + (1−θ)y) ≤ θf(x) + (1−θ)f(y),   0 ≤ θ ≤ 1',
+      diagramId: 'ma5-fig1',
     ),
     TheorySection(
       '2. Classifying critical points with the Hessian',
@@ -49,6 +50,7 @@ const Experiment ma5Experiment = Experiment(
       '3. Conditioning and narrow valleys',
       'The condition number κ = λ_max / λ_min measures how elongated contours are. Large κ causes zig-zag crawling across steep canyon walls. On Rosenbrock f(x, y) = (1−x)² + 100(y−x²)², at (1, 1) the Hessian has eigenvalues ≈ 1001.6 and 0.40 → κ ≈ 2500.',
       equation: 'Error shrinkage per GD step ≈ (κ − 1) / (κ + 1)',
+      diagramId: 'ma5-fig5',
     ),
     TheorySection(
       '4. Non-convex landscapes and saddle points',

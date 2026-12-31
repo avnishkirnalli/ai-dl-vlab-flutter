@@ -39,6 +39,7 @@ const Experiment ma1Experiment = Experiment(
     TheorySection(
       '1. Vectors and matrices',
       'A vector in the plane is an ordered pair v = (x, y). It can be read as a point, or as an arrow from the origin. In machine learning a data point with n features is a vector in n dimensions, and a data set of m points is an m × n matrix.\n\nIn plain words: A vector is just a list of numbers. Two numbers locate a spot on a page; ten numbers locate a spot in ten-dimensional space. A matrix is a spreadsheet: each row is one item and each column is one measurement.',
+      diagramId: 'ma1-fig1',
     ),
     TheorySection(
       '2. A matrix is a transformation',
@@ -46,6 +47,7 @@ const Experiment ma1Experiment = Experiment(
       equation: 'e₁ = (1, 0) → Ae₁ = (a, c),   e₂ = (0, 1) → Ae₂ = (b, d)',
       equationCaption:
           'Av = x·(column 1) + y·(column 2). Example: [2 1; 0 1](3, 2) = 3(2,0) + 2(1,1) = (8, 2).',
+      diagramId: 'ma1-fig2',
     ),
     TheorySection(
       '3. Standard transformations',
@@ -55,11 +57,13 @@ const Experiment ma1Experiment = Experiment(
       '4. Determinant and trace',
       '• Determinant: the signed factor by which areas change. |det A| = 2 doubles area; negative flips orientation; 0 collapses the plane onto a line or point (no inverse).\n• Trace: the sum of the diagonal entries. Together, det A and tr A equal the product and sum of the eigenvalues (linking directly to MA-4).',
       equation: 'det A = ad − bc,   tr A = a + d',
+      diagramId: 'ma1-fig4',
     ),
     TheorySection(
       '5. Composition and inverse',
       'Applying B first and then A gives the single matrix AB. Matrix multiplication is not commutative in general, so AB and BA usually differ. Determinants multiply: det(AB) = det(A)·det(B). The inverse undoes a transformation and exists only if det A ≠ 0.',
       equation: 'A⁻¹ = (1 / (ad − bc)) · [d  −b;  −c  a]',
+      diagramId: 'ma1-fig6',
     ),
     TheorySection(
       'Assumptions and limitations',

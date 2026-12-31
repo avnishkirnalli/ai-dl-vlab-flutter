@@ -42,6 +42,7 @@ const Experiment ma6Experiment = Experiment(
       '1. Computational graphs: breaking functions into simple gates',
       'A neural network loss is a deeply nested composition of simple operations. A computational graph turns that nested formula into a directed acyclic graph (DAG) where each node performs one elementary operation: addition (+), multiplication (×), squaring (·²), or an activation function.\n\nConsider a single linear neuron with squared error loss: u = w · x, z = u + b, e = z − y, and L = e². Instead of differentiating L(w, b) = (w·x + b − y)² all at once in our heads, we evaluate it one gate at a time.',
       equation: 'u = w · x,   z = u + b,   e = z − y,   L = e²',
+      diagramId: 'ma6-fig1',
     ),
     TheorySection(
       '2. Forward pass and backward pass (local × upstream)',

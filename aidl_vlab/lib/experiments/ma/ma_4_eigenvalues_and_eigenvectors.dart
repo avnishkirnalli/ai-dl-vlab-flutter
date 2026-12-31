@@ -40,6 +40,7 @@ const Experiment ma4Experiment = Experiment(
       '1. Definition',
       'Most vectors change direction when multiplied by a matrix A. An eigenvector is a special non-zero direction that is only stretched, shrunk, or flipped without turning. The eigenvalue λ is the stretch factor: >1 stretches, 0<λ<1 shrinks, <0 flips, 0 collapses to the origin.',
       equation: 'Av = λv,   v ≠ 0',
+      diagramId: 'ma4-fig1',
     ),
     TheorySection(
       '2. Finding eigenvalues',
@@ -49,6 +50,7 @@ const Experiment ma4Experiment = Experiment(
     TheorySection(
       '3. Special cases',
       '• Rotation matrices (except 0° and 180°) have complex eigenvalues and no fixed real direction.\n• Shear [1 1; 0 1] has repeated eigenvalue 1 and only one eigenvector direction.\n• Symmetric matrices (A = Aᵀ) always have real eigenvalues and perpendicular eigenvectors: A = QΛQᵀ (spectral theorem).',
+      diagramId: 'ma4-fig5',
     ),
     TheorySection(
       '4. Why this matters for PCA',

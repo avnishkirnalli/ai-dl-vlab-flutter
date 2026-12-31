@@ -45,6 +45,7 @@ const Experiment ma3Experiment = Experiment(
       '2. Gradient descent',
       'Gradient descent repeatedly steps downhill. Steep ground yields a long step and flat ground a tiny step, slowing automatically near the bottom. The minus sign sends updates downhill instead of uphill.',
       equation: 'xₖ₊₁ = xₖ − η · f′(xₖ)',
+      diagramId: 'ma3-fig1',
     ),
     TheorySection(
       '3. Momentum',
@@ -55,6 +56,7 @@ const Experiment ma3Experiment = Experiment(
     TheorySection(
       '4. The experiment’s quartic function',
       'We use f(x) = x⁴/4 − x² + 0.3x, with f′(x) = x³ − 2x + 0.3 and f″(x) = 3x² − 2. Its three critical points are:\n• x ≈ −1.484 (f = −1.435, f″ = 4.61): global minimum\n• x ≈ 0.152 (f = 0.023, f″ = −1.93): local maximum (ridge)\n• x ≈ 1.332 (f = −0.588, f″ = 3.32): local minimum (trap)',
+      diagramId: 'ma3-fig3',
     ),
     TheorySection(
       '5. Learning rate and stability',
