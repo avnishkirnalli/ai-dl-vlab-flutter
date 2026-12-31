@@ -37,25 +37,38 @@ const Experiment ma2Experiment = Experiment(
   ],
   theory: [
     TheorySection(
-      'Bisection Method: Guaranteed Bracketing',
-      'If f is continuous on [a, b] and f(a)*f(b) < 0, the Intermediate Value Theorem guarantees at least one root in (a, b). Each step evaluates the midpoint c = (a + b)/2 and keeps whichever half preserves the sign change.',
-      equation: 'c_n = (a_n + b_n) / 2,   width_n = (b - a) / 2^n',
-      equationCaption:
-          'Error shrinks by a constant factor of 1/2 per iteration (linear convergence).',
+      '1. Iteration and error',
+      'Many equations cannot be solved with a formula. A numerical method builds a sequence x₀, x₁, x₂, … approaching a root r where f(r) = 0. The error after n steps is eₙ = |xₙ − r|. We stop when |xₙ₊₁ − xₙ| < tol or |f(xₙ)| < tol.',
     ),
     TheorySection(
-      'Newton-Raphson Method: Tangent Linearization',
-      'Starting from a guess x_0, Newton-Raphson replaces f(x) with its tangent line at (x_n, f(x_n)) and sets that line to zero. Near a simple root (f\'(r) != 0), the error roughly squares each step.',
-      equation: 'x_{n+1} = x_n - f(x_n) / f\'(x_n)',
-      equationCaption:
-          'Quadratic convergence: correct decimal digits roughly double each step (e.g., 1 -> 2 -> 4 -> 8 -> 16).',
+      '2. Bisection',
+      'Bisection needs a continuous function and an interval [a, b] with f(a)·f(b) < 0. By the Intermediate Value Theorem a root lies inside. Each step takes the midpoint and keeps the half preserving the sign change. Bisection is slow but certain (linear convergence).',
+      equation: 'c = (a + b)/2,   widthₙ = (b − a)/2ⁿ,   n ≥ log₂((b − a)/ε)',
     ),
     TheorySection(
-      'Failure Modes & Floating-Point Limits',
-      'Newton-Raphson can fail when f\'(x_n) = 0 (horizontal tangent), enter a 2-cycle (as in x^3 - 2x + 2 = 0 from x_0 = 0), diverge from a flat region, or slow to linear convergence at a repeated root. Both methods eventually hit the IEEE-754 double-precision floor (~2.2e-16).',
-      equation: 'eps_mach ~ 2.22 x 10^-16  (log10(eps) ~ -15.65)',
-      equationCaption:
-          'Tolerances smaller than ~2.2e-16 flatten on the log-error plot due to 64-bit hardware rounding.',
+      '3. Newton-Raphson',
+      'Newton-Raphson replaces the curve by its tangent line at xₙ and jumps to where that line crosses the x-axis. Near a simple root, the error roughly squares each step (quadratic convergence), roughly doubling correct decimal digits per iteration.',
+      equation: 'xₙ₊₁ = xₙ − f(xₙ) / f′(xₙ),   eₙ₊₁ ≈ (f″(r)/(2f′(r))) · eₙ²',
+    ),
+    TheorySection(
+      '4. Comparison',
+      '• Needs: Bisection needs a sign-change bracket; Newton needs f′ and a start point.\n• Convergence: Bisection is linear (halves error); Newton is quadratic near a simple root.\n• Guarantee: Bisection is guaranteed for continuous f; Newton depends on starting point.\n• Cost: Bisection evaluates f once; Newton evaluates both f and f′.',
+    ),
+    TheorySection(
+      '5. Failure cases for Newton-Raphson',
+      '• Zero derivative: f′(xₙ) = 0 makes the tangent horizontal (division by zero).\n• Cycling: x³ − 2x + 2 from x₀ = 0 alternates 0, 1, 0, 1, …\n• Divergence: starting near a flat region sends iterates far away.\n• Repeated roots: f′(r) = 0 slows convergence from quadratic to linear.',
+    ),
+    TheorySection(
+      'Assumptions and limitations',
+      '• Bisection requires continuity and a sign change; it cannot detect tangential roots that do not cross zero.\n• IEEE-754 double precision limits tolerance to about 2.2 × 10⁻¹⁶, where the error curve flattens.',
+    ),
+    TheorySection(
+      'Applications',
+      '• Computing square roots and transcendental functions in software and hardware.\n• Solving engineering design equations without closed forms.\n• Second-order optimization: applying Newton’s method to f′ finds stationary points (MA-5).',
+    ),
+    TheorySection(
+      'Worked example',
+      'Solve x² − 2 = 0 (√2 ≈ 1.414214):\n• Newton from x₀ = 1: x₁ = 1.500000, x₂ = 1.416667, x₃ = 1.414216, x₄ = 1.414214 (6 digits in 4 steps).\n• Bisection on [1, 2]: after 4 steps bracket is [1.375, 1.4375] (width 0.0625).',
     ),
   ],
   preTest: [

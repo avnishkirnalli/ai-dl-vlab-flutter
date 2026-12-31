@@ -37,25 +37,41 @@ const Experiment ma1Experiment = Experiment(
   ],
   theory: [
     TheorySection(
-      'Matrices as Linear Transformations',
-      'A 2x2 matrix A transforms every vector v = (x, y) in the plane while keeping the origin fixed and straight, parallel grid lines straight and parallel. By linearity, any vector v = x*e1 + y*e2 maps to x*(Ae1) + y*(Ae2).',
-      equation: 'Av = [[a, b], [c, d]] [x, y]^T = x[a, c]^T + y[b, d]^T',
-      equationCaption:
-          'Column 1 [a, c]^T is where e1=(1,0) lands; Column 2 [b, d]^T is where e2=(0,1) lands.',
+      '1. Vectors and matrices',
+      'A vector in the plane is an ordered pair v = (x, y). It can be read as a point, or as an arrow from the origin. In machine learning a data point with n features is a vector in n dimensions, and a data set of m points is an m × n matrix.\n\nIn plain words: A vector is just a list of numbers. Two numbers locate a spot on a page; ten numbers locate a spot in ten-dimensional space. A matrix is a spreadsheet: each row is one item and each column is one measurement.',
     ),
     TheorySection(
-      'Determinant, Area Scaling, and Orientation',
-      'The determinant det(A) = ad - bc measures the signed factor by which A scales 2D areas. The unit square of area 1 becomes a parallelogram of area |det(A)|. If det(A) < 0, spatial orientation is reversed; if det(A) = 0, the plane collapses onto a line or point and A has no inverse.',
-      equation: 'det(A) = ad - bc,   A^-1 = (1 / det(A)) [[d, -b], [-c, a]]',
+      '2. A matrix is a transformation',
+      'A 2×2 matrix A transforms every vector v into a new vector T(v) = Av. The transformation is linear: T(u + v) = T(u) + T(v) and T(cv) = cT(v). The key idea is that the columns of A are where the basis vectors land.\n\nBecause the grid is carried along with the basis vectors, a linear transformation keeps the origin fixed, maps straight lines to straight lines, and keeps parallel lines parallel and evenly spaced.',
+      equation: 'e₁ = (1, 0) → Ae₁ = (a, c),   e₂ = (0, 1) → Ae₂ = (b, d)',
       equationCaption:
-          'Invertible if and only if det(A) != 0. Worked example: A = [2 1; 0 1] gives det(A) = 2.',
+          'Av = x·(column 1) + y·(column 2). Example: [2 1; 0 1](3, 2) = 3(2,0) + 2(1,1) = (8, 2).',
     ),
     TheorySection(
-      'Trace, Eigenvalues, and Composition',
-      'The trace tr(A) = a + d equals the sum of the matrix eigenvalues (lambda1 + lambda2), while det(A) equals their product (lambda1 * lambda2). When composing two transformations, applying B first and then A yields AB, which generally differs from BA.',
-      equation: 'tr(A) = a + d = lambda1 + lambda2,   AB != BA (in general)',
-      equationCaption:
-          'For shear A=[1 1; 0 1] and 90 deg rotation B=[0 -1; 1 0], AB=[1 -1; 1 0] != BA=[0 -1; 1 1].',
+      '3. Standard transformations',
+      '• Scaling [sx 0; 0 sy]: stretches horizontally by sx and vertically by sy.\n• Rotation [cos θ −sin θ; sin θ cos θ]: rotates about the origin; area unchanged.\n• Shear [1 k; 0 1]: slants the square into a parallelogram; area unchanged.\n• Reflection [1 0; 0 −1]: flips across the x-axis; orientation reverses.',
+    ),
+    TheorySection(
+      '4. Determinant and trace',
+      '• Determinant: the signed factor by which areas change. |det A| = 2 doubles area; negative flips orientation; 0 collapses the plane onto a line or point (no inverse).\n• Trace: the sum of the diagonal entries. Together, det A and tr A equal the product and sum of the eigenvalues (linking directly to MA-4).',
+      equation: 'det A = ad − bc,   tr A = a + d',
+    ),
+    TheorySection(
+      '5. Composition and inverse',
+      'Applying B first and then A gives the single matrix AB. Matrix multiplication is not commutative in general, so AB and BA usually differ. Determinants multiply: det(AB) = det(A)·det(B). The inverse undoes a transformation and exists only if det A ≠ 0.',
+      equation: 'A⁻¹ = (1 / (ad − bc)) · [d  −b;  −c  a]',
+    ),
+    TheorySection(
+      'Assumptions and limitations',
+      '• Only linear maps are shown. A translation (shift) is not linear because it moves the origin; neural network layers use Wx + b to add a shift.\n• The simulation uses 2×2 real matrices so the transformation can be drawn directly; the same rules hold in higher dimensions.',
+    ),
+    TheorySection(
+      'Applications',
+      '• Computer graphics: rotation, scaling and shearing of images and 3D models.\n• Machine learning: data matrices, PCA (ML-5), and neural network weight matrices (DL-2, DL-4, DL-5).',
+    ),
+    TheorySection(
+      'Worked example',
+      'Let A = [2 1; 0 1]. Then Ae₁ = (2, 0) and Ae₂ = (1, 1). The unit square becomes a parallelogram of area 2, matching det A = 2·1 − 1·0 = 2 and tr A = 3.\n\nOrder matters: shear A = [1 1; 0 1] and 90° rotation B = [0 −1; 1 0] give AB = [1 −1; 1 0] but BA = [0 −1; 1 1].',
     ),
   ],
   preTest: [

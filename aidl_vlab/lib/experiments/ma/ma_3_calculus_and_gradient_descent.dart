@@ -37,25 +37,41 @@ const Experiment ma3Experiment = Experiment(
   ],
   theory: [
     TheorySection(
-      'Derivatives and the Gradient Descent Rule',
-      'For a differentiable 1D objective f(x), the derivative f\'(x) gives the instantaneous slope. Moving opposite to the slope (-f\'(x)) guarantees local decrease for sufficiently small learning rate eta > 0.',
-      equation: 'x_{k+1} = x_k - eta * f\'(x_k)',
-      equationCaption:
-          'For f(x) = x^4/4 - x^2 + 0.3x, f\'(x) = x^3 - 2x + 0.3 and f\'\'(x) = 3x^2 - 2.',
+      '1. Derivative and gradient',
+      'The derivative f′(x) is the slope of the curve. For several variables, the gradient ∇f points in the direction of steepest increase, so −∇f is steepest decrease. Points with f′(x) = 0 are critical points; f″ > 0 signals a minimum and f″ < 0 a maximum.',
+      equation: 'f′(x) = lim(h→0) [f(x+h) − f(x)] / h,   ∇f = (∂f/∂x₁, …, ∂f/∂xₙ)',
     ),
     TheorySection(
-      'Curvature and the Stability Limit (2/L)',
-      'Near a local minimum with second derivative L = f\'\'(x) > 0, the quadratic approximation gives x_{k+1} - x* ~ (1 - eta*L)(x_k - x*). Stability requires |1 - eta*L| < 1, i.e., 0 < eta < 2/L.',
-      equation: '0 < eta < 2 / f\'\'(x*)',
-      equationCaption:
-          'At the global min (-1.484), f\'\' ~ 4.61 so eta < 0.434. At the local min (1.332), f\'\' ~ 3.32 so eta < 0.602.',
+      '2. Gradient descent',
+      'Gradient descent repeatedly steps downhill. Steep ground yields a long step and flat ground a tiny step, slowing automatically near the bottom. The minus sign sends updates downhill instead of uphill.',
+      equation: 'xₖ₊₁ = xₖ − η · f′(xₖ)',
     ),
     TheorySection(
-      'Non-Convex Landscapes and Polyak Momentum',
-      'Our quartic double-well has three critical points (f\'(x) = 0): a global minimum (-1.484, f = -1.435), a local maximum ridge (0.152, f = 0.023), and a local minimum trap (1.332, f = -0.588). Polyak momentum accumulates velocity to roll over shallow ridges.',
-      equation: 'v_{k+1} = beta * v_k - eta * f\'(x_k),   x_{k+1} = x_k + v_{k+1}',
-      equationCaption:
-          'With beta = 0.85, accumulated momentum can carry the iterate out of the right trap and over x ~ 0.152.',
+      '3. Momentum',
+      'Polyak momentum keeps a velocity v that accumulates past gradients. Consistent gradients build speed; alternating signs cancel and damp oscillation. The trade-off is overshoot around the bottom.',
+      equation: 'vₖ₊₁ = β · vₖ − η · f′(xₖ),   xₖ₊₁ = xₖ + vₖ₊₁',
+      equationCaption: 'β ∈ [0, 1); β = 0 recovers plain gradient descent.',
+    ),
+    TheorySection(
+      '4. The experiment’s quartic function',
+      'We use f(x) = x⁴/4 − x² + 0.3x, with f′(x) = x³ − 2x + 0.3 and f″(x) = 3x² − 2. Its three critical points are:\n• x ≈ −1.484 (f = −1.435, f″ = 4.61): global minimum\n• x ≈ 0.152 (f = 0.023, f″ = −1.93): local maximum (ridge)\n• x ≈ 1.332 (f = −0.588, f″ = 3.32): local minimum (trap)',
+    ),
+    TheorySection(
+      '5. Learning rate and stability',
+      'Near a minimum with curvature L = f″(x*), gradient descent is stable only if η < 2/L. At the global minimum L ≈ 4.61 → η < 0.43; at the local minimum L ≈ 3.32 → η < 0.60.\n• Too small (0.01): slow crawl\n• Moderate (0.20): smooth convergence\n• Above 2/L (0.50): oscillation\n• Far too large: divergence',
+      equation: '0 < η < 2 / L',
+    ),
+    TheorySection(
+      'Assumptions and limitations',
+      '• The objective must be smooth (differentiable everywhere).\n• Gradient descent finds a nearby critical point, not necessarily the global minimum.\n• Starting point, η, and momentum determine which valley the run ends in.',
+    ),
+    TheorySection(
+      'Applications',
+      '• Training neural networks and ML models by minimizing a loss function (DL-1, DL-2).\n• Curve fitting, regression, and engineering design optimization.',
+    ),
+    TheorySection(
+      'Worked example',
+      'Start at x₀ = 1.0, η = 0.1, β = 0: f′(1) = −0.7 → x₁ = 1.07; f′(1.07) ≈ −0.615 → x₂ ≈ 1.1315. The run converges to the local minimum at 1.332. Starting at x₀ = −0.5 with the same η reaches the global minimum at −1.484.',
     ),
   ],
   preTest: [

@@ -37,25 +37,39 @@ const Experiment ma5Experiment = Experiment(
   ],
   theory: [
     TheorySection(
-      'Convexity vs Non-Convexity',
-      'On a convex surface like f(x, y) = 0.5*(x^2 + y^2), every local minimum is a global minimum. Non-convex landscapes introduce curved valleys (Rosenbrock), saddle points (x^2 - y^2), and many local traps (Rastrigin).',
-      equation: 'f(tx + (1-t)y) <= t*f(x) + (1-t)*f(y),   t in [0, 1]',
-      equationCaption:
-          'Convexity guarantees a single global basin; non-convexity makes initialization and step scaling critical.',
+      '1. Convex functions',
+      'A function is convex if the straight line between any two points on its graph stays on or above the graph. Equivalently, its Hessian H is positive semidefinite everywhere. Every local minimum of a convex function is a global minimum.',
+      equation: 'f(θx + (1−θ)y) ≤ θf(x) + (1−θ)f(y),   0 ≤ θ ≤ 1',
     ),
     TheorySection(
-      'Gradient Descent, Momentum, and Adam',
-      'Plain GD steps opposite the gradient. Momentum accumulates an exponential moving average of past gradients to damp oscillations in narrow valleys. Adam tracks both first (mean) and second (uncentered variance) moments with bias correction.',
-      equation: 'm_hat = m_t/(1-b1^t),   v_hat = v_t/(1-b2^t),   theta_{t+1} = theta_t - alpha*m_hat/(sqrt(v_hat)+eps)',
-      equationCaption:
-          'Adam adapts per-coordinate step sizes, helping navigate steep walls and flat canyon floors.',
+      '2. Classifying critical points with the Hessian',
+      'At a critical point (∇f = 0), inspect the eigenvalues of the Hessian H:\n• All positive → Local minimum (e.g. x² + y²)\n• All negative → Local maximum (e.g. −x² − y²)\n• Mixed signs → Saddle point (e.g. x² − y²)',
     ),
     TheorySection(
-      'Saddle Points and Multi-Start Sensitivity',
-      'A zero gradient (||grad f|| = 0) only implies a stationary point, not a minimum. On x^2 - y^2, the origin is a saddle; on Rastrigin, different starting points converge to different local minima.',
-      equation: 'f(x, y) = x^2 - y^2  =>  grad f(0, 0) = (0, 0)',
-      equationCaption:
-          'Positive curvature in x (+2) and negative curvature in y (-2) create a saddle at (0, 0).',
+      '3. Conditioning and narrow valleys',
+      'The condition number κ = λ_max / λ_min measures how elongated contours are. Large κ causes zig-zag crawling across steep canyon walls. On Rosenbrock f(x, y) = (1−x)² + 100(y−x²)², at (1, 1) the Hessian has eigenvalues ≈ 1001.6 and 0.40 → κ ≈ 2500.',
+      equation: 'Error shrinkage per GD step ≈ (κ − 1) / (κ + 1)',
+    ),
+    TheorySection(
+      '4. Non-convex landscapes and saddle points',
+      'Surfaces like Rastrigin have many local traps so results depend on initialization. In high-dimensional deep learning, saddle points surrounded by flat plateaus are a major obstacle because gradients vanish even away from minima.',
+    ),
+    TheorySection(
+      '5. Optimizers compared',
+      '• Gradient descent: steps directly opposite the gradient.\n• Momentum: accumulates velocity to glide along valley floors and cross shallow plateaus.\n• Adam: maintains bias-corrected running averages of gradients (m) and squared gradients (s) to adapt step size per coordinate (defaults α=0.001, β₁=0.9, β₂=0.999, ε=10⁻⁸).',
+      equation: 'θ ← θ − α · m̂ / (√ŝ + ε)',
+    ),
+    TheorySection(
+      'Assumptions and limitations',
+      '• Uses 2D test surfaces for contour visualization; neural loss landscapes have millions of dimensions.\n• Multi-start runs map basins of attraction but cannot prove global optimality.\n• None of these optimizers guarantees the global minimum on non-convex surfaces.',
+    ),
+    TheorySection(
+      'Applications',
+      '• Training deep neural networks and choosing optimizers/schedules (DL-1, DL-2).\n• Contrasting gradient-based solvers with gradient-free global search such as Genetic Algorithms (AI-4).',
+    ),
+    TheorySection(
+      'Worked example',
+      'For f(x, y) = x² − y², ∇f = (2x, −2y) so the only critical point is (0, 0). The Hessian is diag(2, −2) with mixed-sign eigenvalues, confirming a saddle. Starting on the x-axis slides into (0, 0) and stalls; any y ≠ 0 escapes downhill along y.',
     ),
   ],
   preTest: [

@@ -37,25 +37,39 @@ const Experiment ma4Experiment = Experiment(
   ],
   theory: [
     TheorySection(
-      'Invariant Directions: Av = lambda * v',
-      'Most vectors change both length and direction when multiplied by a matrix A. A non-zero vector v is an eigenvector of A if Av stays on the exact same line as v, scaled by a scalar eigenvalue lambda.',
-      equation: 'Av = lambda * v   <=>   (A - lambda * I)v = 0',
-      equationCaption:
-          'lambda > 0 stretches along v; lambda < 0 reverses direction; lambda = 0 collapses v to the origin.',
+      '1. Definition',
+      'Most vectors change direction when multiplied by a matrix A. An eigenvector is a special non-zero direction that is only stretched, shrunk, or flipped without turning. The eigenvalue λ is the stretch factor: >1 stretches, 0<λ<1 shrinks, <0 flips, 0 collapses to the origin.',
+      equation: 'Av = λv,   v ≠ 0',
     ),
     TheorySection(
-      'Characteristic Polynomial for 2x2 Matrices',
-      'Non-zero solutions exist when det(A - lambda*I) = 0. Expanding gives a quadratic equation whose coefficients depend only on tr(A) = a + d and det(A) = ad - bc.',
-      equation: 'lambda^2 - tr(A)*lambda + det(A) = 0',
-      equationCaption:
-          'Discriminant Delta = tr(A)^2 - 4*det(A): Delta > 0 gives 2 real eigenvalues, Delta = 0 repeated, Delta < 0 complex.',
+      '2. Finding eigenvalues',
+      'Non-zero solutions of (A − λI)v = 0 exist only when det(A − λI) = 0. For a 2×2 matrix this quadratic uses trace and determinant from MA-1. Once λ is found, solve (A − λI)v = 0 for the eigenvector.',
+      equation: 'λ² − (tr A)λ + det A = 0,   λ₁ + λ₂ = tr A,   λ₁λ₂ = det A',
     ),
     TheorySection(
-      'Symmetric Matrices and Spectral Theorem',
-      'If A is symmetric (b = c in 2x2), its discriminant (a - d)^2 + 4b^2 >= 0 is always non-negative, guaranteeing real eigenvalues and orthogonal eigenvectors for distinct eigenvalues — the foundation of PCA.',
-      equation: 'A = A^T  =>  Delta = (a - d)^2 + 4b^2 >= 0',
-      equationCaption:
-          'Example: [[2, 1], [1, 3]] has tr = 5, det = 5, and orthogonal eigen-axes.',
+      '3. Special cases',
+      '• Rotation matrices (except 0° and 180°) have complex eigenvalues and no fixed real direction.\n• Shear [1 1; 0 1] has repeated eigenvalue 1 and only one eigenvector direction.\n• Symmetric matrices (A = Aᵀ) always have real eigenvalues and perpendicular eigenvectors: A = QΛQᵀ (spectral theorem).',
+    ),
+    TheorySection(
+      '4. Why this matters for PCA',
+      'A dataset’s covariance matrix Σ is symmetric. Its eigenvectors are principal component axes and its eigenvalues are the variances along them. The fraction of variance captured by PC1 is λ₁ / (λ₁ + λ₂).',
+      equation: 'Σv = λv,   PC1 explained ratio = λ₁ / (λ₁ + λ₂)',
+    ),
+    TheorySection(
+      '5. Power iteration',
+      'Repeatedly multiplying any starting vector by A and rescaling turns it toward the dominant eigenvector (largest |λ|). This power iteration idea underpins Google PageRank on the web link graph.',
+    ),
+    TheorySection(
+      'Assumptions and limitations',
+      '• Uses real 2×2 matrices; complex eigenvalues are reported numerically rather than drawn as axes.\n• Eigenvectors are unique only up to non-zero scaling and sign.',
+    ),
+    TheorySection(
+      'Applications',
+      '• PCA and dimensionality reduction (ML-5).\n• Network ranking (PageRank) and dynamical stability analysis.\n• Understanding repeated matrix multiplication in deep networks.',
+    ),
+    TheorySection(
+      'Worked example',
+      'For A = [2 1; 1 2]: tr A = 4, det A = 3 → λ² − 4λ + 3 = 0 → λ = 3, 1.\n• λ = 3 → eigenvector (1, 1), since A(1, 1) = (3, 3).\n• λ = 1 → eigenvector (1, −1), since A(1, −1) = (1, −1).\nThe matrix is symmetric so the two eigenvectors are perpendicular.',
     ),
   ],
   preTest: [
