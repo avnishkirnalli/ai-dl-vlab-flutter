@@ -8,11 +8,11 @@ Widget _buildSimulation(BuildContext context, Experiment experiment) =>
 
 const Experiment dl5Experiment = Experiment(
   id: 35,
-  code: 'DL-5',
+  code: 'DL-3',
   stage: StageId.dl,
   simStatus: SimStatus.live,
   slug: 'dl-5-cnn-feature-map-visualization',
-  title: 'CNN Feature Map Visualization',
+  title: 'Autoencoders',
   tagline: 'Explore the website autoencoder reconstruction simulation',
   level: 'Advanced',
   topic: 'Deep Learning',
@@ -25,8 +25,8 @@ const Experiment dl5Experiment = Experiment(
     'Compare Linear, ReLU, and Denoising (DAE) autoencoder reconstructions',
     'Detect out-of-distribution Fashion-MNIST anomalies via MSE thresholds',
   ],
-  prerequisites: ['ML-3', 'ML-5', 'DL-2', 'DL-4'],
-  unlocks: ['DL-7', 'DL-8', 'AI-6', 'AI-7', 'AI-8'],
+  prerequisites: ['ML-3', 'ML-5', 'SC-4', 'DL-2'],
+  unlocks: [],
   theory: [
     TheorySection(
       'Encoder and decoder',

@@ -27,7 +27,7 @@ const Experiment ml5Experiment = Experiment(
     'Measure the information lost by one-component projection using reconstruction error',
   ],
   prerequisites: ['ML-3'],
-  unlocks: ['DL-5'],
+  unlocks: ['DL-3'],
   glossary: [
     GlossaryTerm(
       'Isolation Forest',

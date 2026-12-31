@@ -139,7 +139,7 @@ class _Dl1SimulationState extends State<Dl1Simulation> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'DEEP LEARNING · DL-3',
+                  'DEEP LEARNING · DL-1',
                   style: TextStyle(
                     color: AppColors.maroon,
                     fontSize: 11,

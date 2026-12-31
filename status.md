@@ -12,22 +12,22 @@
   - ML-1–ML-11 & DL labs → **124/124 passing** (at integration time)
   - Home, Auth & Profile, Info screens, and TFLite service tests → **27/27 passing**
 - `flutter analyze` → **0 issues found**.
-- `test/catalog_and_state_test.dart` updated for the 49-experiment catalogue (`[6, 9, 6, 11, 9, 8]`, `48 live`, `1 precomputed` = `DL-8`, `0 comingSoon`), actual `DL-1`–`DL-9` titles, and a bidirectionally consistent acyclic `prerequisites ↔ unlocks` DAG.
+- `test/catalog_and_state_test.dart` updated for the website-aligned 47-experiment catalogue (`[6, 9, 6, 11, 7, 8]`, `46 live`, `1 precomputed` = `DL-6`, `0 comingSoon`), exact `DL-1`–`DL-7` titles, and a bidirectionally consistent acyclic `prerequisites ↔ unlocks` DAG.
 - Native on-device TFLite inference (`DL-5`, `DL-7`, `DL-9`, etc.) has not been separately smoke-tested on hardware; widget tests use fake TFLite services.
 - **Future E2E specs:** Relocated to `planned_e2e_tests/`.
 
 ---
 
 ## 2. What Is Currently Implemented
-- **49 / 49 Experiments implemented (100%):**
+- **47 / 47 Experiments implemented (100%, 1:1 with website):**
   - **Mathematics (`MA-1`–`MA-6`):** all 6 live
   - **Statistics (`ST-1`–`ST-9`):** all 9 live
   - **Soft Computing (`SC-1`–`SC-6`):** all 6 live *(aligned to website `sc1`–`sc6` @ `bb3cbd8`)*
   - **Machine Learning (`ML-1`–`ML-11`):** all 11 live
-  - **Deep Learning (`DL-1`–`DL-9`):** 8 live (`DL-1`–`DL-7`, `DL-9`), 1 precomputed (`DL-8`)
+  - **Deep Learning (`DL-1`–`DL-7`):** 6 live (`DL-1`–`DL-5`, `DL-7`), 1 precomputed (`DL-6`)
   - **Artificial Intelligence (`AI-1`–`AI-8`):** all 8 live *(aligned to website `SearchSim`, `CSP`, `Fuzzy`, `GA`, `Qlearning`, `OcrSim`, `PoseNet`, `YoloSim`)*
-- **6-Stage, 49-Experiment Curriculum & DAG:**
-  - All 49 experiments exist as independent files under `aidl_vlab/lib/experiments/<stage>/` with codes, levels, `aim`, `outcomes`, `glossary` (4 terms each), `prerequisites`, and bidirectionally synced `unlocks`.
+- **6-Stage, 47-Experiment Curriculum & DAG:**
+  - All 47 experiments exist under `aidl_vlab/lib/experiments/<stage>/` with codes, levels, `aim`, `outcomes`, `glossary` (4 terms each), `prerequisites`, and bidirectionally synced `unlocks`.
 - **UI & Navigation:**
   - 4-tab `AppShell`: **Home**, **Labs**, **Progress**, **Profile**.
   - `PathScreen` (per-stage roadmap) and 7-step `ExperimentScreen` (`Aim`, `Theory`, `Pre-test`, `Procedure`, `Simulation`, `Post-test`, `References`).
@@ -59,9 +59,9 @@
 | **2. Statistics** | `lib/experiments/st/` | 9 | **9** (`ST-1`–`ST-9`) | **0** |
 | **3. Soft Computing** | `lib/experiments/sc/` | 6 | **6** (`SC-1`–`SC-6`) | **0** |
 | **4. Machine Learning** | `lib/experiments/ml/` | 11 | **11** (`ML-1`–`ML-11`) | **0** |
-| **5. Deep Learning** | `lib/experiments/dl/` | 9 | **9** (`DL-1`–`DL-9`; `DL-8` precomputed) | **0** |
+| **5. Deep Learning** | `lib/experiments/dl/` | 7 | **7** (`DL-1`–`DL-7`; `DL-6` precomputed) | **0** |
 | **6. Artificial Intelligence** | `lib/experiments/ai/` | 8 | **8** (`AI-1`–`AI-8`) | **0** |
-| **Total** | | **49** | **49** | **0** |
+| **Total** | | **47** | **47** | **0** |
 
 ---
 
@@ -109,16 +109,14 @@ Legend: ✅ = Implemented (live or precomputed simulation, curriculum, MCQs, ref
 - [x] ✅ **ML-10** — Random Forest
 - [x] ✅ **ML-11** — Ensemble Learning
 
-### Stage 5: Deep Learning (`lib/experiments/dl/`) — 9 / 9 Implemented
-- [x] ✅ **DL-1** — Activation Function Explorer
-- [x] ✅ **DL-2** — Neural Network Training and Backpropagation
-- [x] ✅ **DL-3** — Optimizers and Learning Rate Comparison
-- [x] ✅ **DL-4** — Overfitting and Regularization
-- [x] ✅ **DL-5** — CNN Feature Map Visualization
-- [x] ✅ **DL-6** — Attention Mechanism Visualizer
-- [x] ✅ **DL-7** — CNN Image Classification
-- [x] ✅ **DL-8** — Inception-ResNet Feature Visualization *(precomputed)*
-- [x] ✅ **DL-9** — Transformer Attention Mechanism Visualizer
+### Stage 5: Deep Learning (`lib/experiments/dl/`) — 7 / 7 Implemented
+- [x] ✅ **DL-1** — Optimizers and Learning Rate Comparison *(web `dl3`)*
+- [x] ✅ **DL-2** — Overfitting and Regularization *(web `dl4`)*
+- [x] ✅ **DL-3** — Autoencoders *(web `dl5`)*
+- [x] ✅ **DL-4** — CNN Feature Map Visualization *(web `dl6`)*
+- [x] ✅ **DL-5** — CNN Image Classification *(web `dl7`)*
+- [x] ✅ **DL-6** — Inception-ResNet Feature Visualization *(web `dl8`; precomputed)*
+- [x] ✅ **DL-7** — Attention Mechanism Visualizer *(web `dl9`)*
 
 ### Stage 6: Artificial Intelligence (`lib/experiments/ai/`) — 8 / 8 Implemented
 - [x] ✅ **AI-1** — Search Algorithms Visualizer: BFS, DFS and A*

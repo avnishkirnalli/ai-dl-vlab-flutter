@@ -27,7 +27,7 @@ const Experiment ml2Experiment = Experiment(
     'Use training-only standardization and compare training with held-out accuracy',
   ],
   prerequisites: ['ST-3', 'ML-1'],
-  unlocks: ['ML-3', 'ML-4', 'ML-6', 'DL-2', 'DL-4'],
+  unlocks: ['ML-3', 'ML-4', 'ML-6'],
   glossary: [
     GlossaryTerm(
       'Cross-Validation',

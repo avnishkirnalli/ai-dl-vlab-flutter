@@ -7,11 +7,11 @@ import 'dl_7_sim.dart';
 /// Live masked-language inference and self-attention visualization.
 const Experiment dl9Experiment = Experiment(
   id: 39,
-  code: 'DL-9',
+  code: 'DL-7',
   stage: StageId.dl,
   simStatus: SimStatus.live,
   slug: 'dl-9-transformer-attention-mechanism-visualizer',
-  title: 'Transformer Attention Mechanism Visualizer',
+  title: 'Attention Mechanism Visualizer',
   tagline: 'Predict [MASK] tokens and inspect 4 attention heads',
   level: 'Advanced',
   topic: 'Deep Learning',
@@ -24,7 +24,7 @@ const Experiment dl9Experiment = Experiment(
     'Predict masked tokens from contextual transformer logits and substitute predictions',
     'Inspect how attention temperature sharpens or softens 12x12 head weights',
   ],
-  prerequisites: ['DL-2', 'DL-6'],
+  prerequisites: ['MA-1', 'SC-4', 'DL-4'],
   unlocks: [],
   glossary: [
     GlossaryTerm(

@@ -8,7 +8,7 @@ Widget _buildSimulation(BuildContext context, Experiment experiment) =>
 
 const Experiment dl8Experiment = Experiment(
   id: 38,
-  code: 'DL-8',
+  code: 'DL-6',
   stage: StageId.dl,
   simStatus: SimStatus.precomputed,
   slug: 'dl-8-inception-resnet-feature-visualization',
@@ -25,8 +25,8 @@ const Experiment dl8Experiment = Experiment(
     'Compare multi-branch Inception filters and residual skip connections across depths',
     'Track spatial contraction vs channel expansion (192 -> 1088 -> 2080 channels)',
   ],
-  prerequisites: ['DL-5', 'DL-7'],
-  unlocks: [],
+  prerequisites: ['DL-5'],
+  unlocks: ['AI-8'],
   theory: [
     TheorySection(
       'Inception-ResNet architecture',

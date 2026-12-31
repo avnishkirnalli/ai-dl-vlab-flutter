@@ -7,11 +7,11 @@ import 'dl_4_sim.dart';
 /// Live MobileNetV2 feature-map visualization with on-device TFLite inference.
 const Experiment dl6Experiment = Experiment(
   id: 36,
-  code: 'DL-6',
+  code: 'DL-4',
   stage: StageId.dl,
   simStatus: SimStatus.live,
   slug: 'dl-6-attention-mechanism-visualizer',
-  title: 'Attention Mechanism Visualizer',
+  title: 'CNN Feature Map Visualization',
   tagline: 'Inspect MobileNetV2 feature maps and Top-5 classes',
   level: 'Advanced',
   topic: 'Deep Learning',
@@ -24,8 +24,8 @@ const Experiment dl6Experiment = Experiment(
     'Interpret spatial vs channel hierarchy from 112x112 early edges to 7x7x320 semantics',
     'Read Top-5 Softmax class probabilities from ImageNet logits',
   ],
-  prerequisites: ['DL-2', 'DL-3', 'DL-4', 'MA-1'],
-  unlocks: ['DL-9', 'AI-8'],
+  prerequisites: ['SC-4', 'DL-1', 'DL-2', 'MA-1'],
+  unlocks: ['DL-5', 'DL-7'],
   glossary: [
     GlossaryTerm(
       'MobileNetV2',

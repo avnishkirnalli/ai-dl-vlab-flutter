@@ -122,7 +122,7 @@ class _Dl5SimulationState extends State<Dl5Simulation> {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     const Text(
-                      'DEEP LEARNING · DL-7',
+                      'DEEP LEARNING · DL-5',
                       style: TextStyle(
                         color: AppColors.maroon,
                         fontSize: 11,

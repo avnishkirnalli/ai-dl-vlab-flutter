@@ -8,7 +8,7 @@ Widget _buildSimulation(BuildContext context, Experiment experiment) =>
 
 const Experiment dl4Experiment = Experiment(
   id: 34,
-  code: 'DL-4',
+  code: 'DL-2',
   stage: StageId.dl,
   simStatus: SimStatus.live,
   slug: 'dl-4-overfitting-and-regularization',
@@ -25,8 +25,8 @@ const Experiment dl4Experiment = Experiment(
     'Apply L1 vs L2 regularization penalties across high-degree polynomials',
     'Tune regularization strength lambda to minimize validation error',
   ],
-  prerequisites: ['DL-2', 'ML-2'],
-  unlocks: ['DL-5', 'DL-6'],
+  prerequisites: ['ML-4', 'SC-4'],
+  unlocks: ['DL-3', 'DL-4'],
   theory: [
     TheorySection(
       'Polynomial model complexity',

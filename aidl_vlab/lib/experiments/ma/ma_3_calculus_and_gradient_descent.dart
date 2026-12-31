@@ -28,7 +28,7 @@ const Experiment ma3Experiment = Experiment(
     'Verify the curvature stability limit eta < 2/L for smooth convergence',
   ],
   prerequisites: ['MA-2'],
-  unlocks: ['MA-5', 'MA-6', 'ST-1', 'ST-8', 'SC-2', 'SC-4', 'DL-1', 'DL-2', 'AI-5'],
+  unlocks: ['MA-5', 'MA-6', 'ST-1', 'ST-8', 'SC-2', 'SC-4', 'AI-5'],
   glossary: [
     GlossaryTerm('Gradient', 'Derivative f\'(x) measuring slope; gradient descent moves opposite to it.'),
     GlossaryTerm('Learning Rate (eta)', 'Step-size multiplier controlling convergence speed vs oscillation or divergence.'),

@@ -27,7 +27,7 @@ const Experiment ml3Experiment = Experiment(
     'Use elbow and silhouette diagnostics while recognizing K-means shape assumptions',
   ],
   prerequisites: ['ML-2'],
-  unlocks: ['ML-5', 'ML-10', 'DL-5'],
+  unlocks: ['ML-5', 'ML-10', 'DL-3'],
   glossary: [
     GlossaryTerm(
       'Principal Component',

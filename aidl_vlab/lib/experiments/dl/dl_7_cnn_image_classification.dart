@@ -7,7 +7,7 @@ import 'dl_5_sim.dart';
 /// Live digit and shape classification with bundled on-device TFLite models.
 const Experiment dl7Experiment = Experiment(
   id: 37,
-  code: 'DL-7',
+  code: 'DL-5',
   stage: StageId.dl,
   simStatus: SimStatus.live,
   slug: 'dl-7-cnn-image-classification',
@@ -24,8 +24,8 @@ const Experiment dl7Experiment = Experiment(
     'Compare shallow C1 vs deeper C2/C3 CNN feature-map hierarchies',
     'Evaluate shape vs digit class probability distributions',
   ],
-  prerequisites: ['DL-2', 'DL-5'],
-  unlocks: ['DL-8'],
+  prerequisites: ['DL-4'],
+  unlocks: ['DL-6', 'AI-6', 'AI-7', 'AI-8'],
   glossary: [
     GlossaryTerm(
       '2D Convolution',
