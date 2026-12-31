@@ -27,7 +27,7 @@ const Experiment st3Experiment = Experiment(
     'Measure how sample size n and alpha drive statistical power',
   ],
   prerequisites: ['ST-2'],
-  unlocks: ['ST-4', 'ST-6', 'ST-7', 'ML-2'],
+  unlocks: ['ST-4', 'ST-6', 'ST-7', 'ST-9', 'ML-2'],
   glossary: [
     GlossaryTerm(
       'Null Hypothesis (H0)',

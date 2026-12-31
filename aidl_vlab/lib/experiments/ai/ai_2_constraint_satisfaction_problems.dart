@@ -27,7 +27,7 @@ const Experiment ai2Experiment = Experiment(
     'Speed search with Minimum Remaining Values (MRV) and degree heuristics',
   ],
   prerequisites: ['AI-1'],
-  unlocks: ['AI-4', 'AI-7'],
+  unlocks: ['AI-4'],
   glossary: [
     GlossaryTerm(
       'CSP',

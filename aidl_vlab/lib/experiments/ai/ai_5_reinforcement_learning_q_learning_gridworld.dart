@@ -30,7 +30,7 @@ const Experiment ai5Experiment = Experiment(
     'Explain the effect of α, γ, ε and slip probability on learning.',
   ],
   prerequisites: ['MA-3', 'ST-5', 'SC-4', 'AI-1'],
-  unlocks: ['AI-8'],
+  unlocks: [],
   glossary: [
     GlossaryTerm('Q-Value', 'Expected discounted return Q(s,a) for taking action a in state s and following policy thereafter.'),
     GlossaryTerm('Discount Factor (γ)', 'Weight in [0,1) scaling future rewards relative to immediate rewards.'),

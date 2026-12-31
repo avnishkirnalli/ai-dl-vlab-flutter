@@ -27,7 +27,7 @@ const Experiment st6Experiment = Experiment(
     'Compare theoretical ARL_1 = 1/p against simulated run lengths',
   ],
   prerequisites: ['ST-2', 'ST-3'],
-  unlocks: ['ML-5'],
+  unlocks: [],
   glossary: [
     GlossaryTerm('Control Limits', 'LCL/UCL bounds set at +/-3 standard errors from the centerline to separate common vs special causes.'),
     GlossaryTerm('Subgroup Range (R)', 'Difference between maximum and minimum measurement within a rational subgroup.'),

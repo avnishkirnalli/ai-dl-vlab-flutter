@@ -27,7 +27,7 @@ const Experiment ml7Experiment = Experiment(
     'Tune contamination and threshold controls while interpreting precision and recall',
   ],
   prerequisites: ['ML-4', 'ML-6'],
-  unlocks: ['ML-8', 'ML-11', 'DL-2'],
+  unlocks: ['ML-8', 'ML-11'],
   glossary: [
     GlossaryTerm(
       'OLS',

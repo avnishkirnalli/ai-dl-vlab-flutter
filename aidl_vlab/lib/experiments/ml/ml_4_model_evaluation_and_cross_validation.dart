@@ -27,7 +27,7 @@ const Experiment ml4Experiment = Experiment(
     'Compare K-fold scores and trace threshold trade-offs on an ROC curve',
   ],
   prerequisites: ['ML-2'],
-  unlocks: ['ML-6', 'ML-11'],
+  unlocks: ['ML-6', 'ML-7', 'ML-8', 'ML-11'],
   glossary: [
     GlossaryTerm(
       'MCAR / MAR / MNAR',

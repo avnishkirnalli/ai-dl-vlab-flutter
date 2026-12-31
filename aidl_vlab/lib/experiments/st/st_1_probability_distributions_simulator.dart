@@ -27,7 +27,7 @@ const Experiment st1Experiment = Experiment(
     'Relate distribution parameters to mean and variance',
   ],
   prerequisites: ['MA-3'],
-  unlocks: ['ST-2', 'ST-5', 'ST-9', 'ML-8', 'AI-3', 'AI-4'],
+  unlocks: ['ST-2', 'ST-5', 'AI-3', 'AI-4'],
   glossary: [
     GlossaryTerm('PDF', 'Probability Density Function f(x) whose integral over an interval gives probability.'),
     GlossaryTerm('PMF', 'Probability Mass Function P(X = k) giving exact probabilities for discrete outcomes.'),

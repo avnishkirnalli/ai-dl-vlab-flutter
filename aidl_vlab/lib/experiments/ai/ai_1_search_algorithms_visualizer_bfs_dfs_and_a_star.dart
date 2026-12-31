@@ -30,7 +30,7 @@ const Experiment ai1Experiment = Experiment(
     'Compare the Manhattan and Euclidean heuristics on a 4-move grid.',
   ],
   prerequisites: [],
-  unlocks: ['AI-2', 'AI-5', 'AI-6'],
+  unlocks: ['AI-2', 'AI-5'],
   glossary: [
     GlossaryTerm('BFS / DFS', 'Breadth-First (FIFO queue, shortest hops) and Depth-First (LIFO stack, deepest branch) graph traversals.'),
     GlossaryTerm('Admissible Heuristic', 'Estimate h(n) never overestimating true remaining cost to the goal.'),

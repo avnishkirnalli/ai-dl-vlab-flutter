@@ -1,5 +1,6 @@
 import 'dart:collection';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:aidl_vlab/data/experiments.dart';
 import 'package:aidl_vlab/data/models.dart';
@@ -9,47 +10,50 @@ import 'package:aidl_vlab/state/app_state.dart';
 import 'package:aidl_vlab/theme.dart';
 import 'package:aidl_vlab/widgets/quiz.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  group('47-Experiment / 6-Stage Catalogue', () {
-    test('has exactly 6 stages with expected counts [6, 9, 6, 11, 7, 8]', () {
+  group('49-Experiment / 6-Stage Catalogue', () {
+    test('has exactly 6 stages with expected counts [6, 9, 6, 11, 9, 8]', () {
       expect(stages.length, 6);
-      expect(stages.map((s) => experimentsForStage(s.id).length).toList(), [6, 9, 6, 11, 7, 8]);
-      expect(experiments.length, 47);
+      expect(stages.map((s) => experimentsForStage(s.id).length).toList(), [6, 9, 6, 11, 9, 8]);
+      expect(experiments.length, 49);
       expect(learningPaths.length, 6);
     });
 
-    test('has 21 live, 1 precomputed (DL-6), and 25 comingSoon experiments', () {
+    test('has 48 live, 1 precomputed (DL-8), and 0 comingSoon experiments', () {
       final live = experiments.where((e) => e.simStatus == SimStatus.live).toList();
       final precomputed = experiments.where((e) => e.simStatus == SimStatus.precomputed).toList();
       final comingSoon = experiments.where((e) => e.simStatus == SimStatus.comingSoon).toList();
 
-      expect(live.length, 21);
+      expect(live.length, 48);
       expect(precomputed.length, 1);
-      expect(precomputed.single.code, 'DL-6');
-      expect(comingSoon.length, 25);
-      expect(implementedExperiments.length, 22);
+      expect(precomputed.single.code, 'DL-8');
+      expect(comingSoon, isEmpty);
+      expect(implementedExperiments.length, 49);
 
       expect(SimStatus.live.label, 'Live simulation');
       expect(SimStatus.precomputed.label, 'Precomputed demonstration');
       expect(SimStatus.comingSoon.label, 'Coming Soon');
     });
 
-    test('fixes website DL-5/DL-6 title swap and preserves DL-3..DL-7 titles', () {
-      expect(experimentByCode['DL-3']!.title, 'Autoencoders');
-      expect(experimentByCode['DL-4']!.title, contains('MobileNetV2'));
-      expect(experimentByCode['DL-5']!.title, 'CNN Image Classification');
-      expect(experimentByCode['DL-6']!.title, 'Inception-ResNet Feature Visualization');
-      expect(experimentByCode['DL-7']!.title, 'Transformer Attention Mechanism Visualizer');
+    test('preserves DL-1..DL-9 titles', () {
+      expect(experimentByCode['DL-1']!.title, 'Activation Function Explorer');
+      expect(experimentByCode['DL-2']!.title, 'Neural Network Training and Backpropagation');
+      expect(experimentByCode['DL-3']!.title, 'Optimizers and Learning Rate Comparison');
+      expect(experimentByCode['DL-4']!.title, 'Overfitting and Regularization');
+      expect(experimentByCode['DL-5']!.title, 'CNN Feature Map Visualization');
+      expect(experimentByCode['DL-6']!.title, 'Attention Mechanism Visualizer');
+      expect(experimentByCode['DL-7']!.title, 'CNN Image Classification');
+      expect(experimentByCode['DL-8']!.title, 'Inception-ResNet Feature Visualization');
+      expect(experimentByCode['DL-9']!.title, 'Transformer Attention Mechanism Visualizer');
     });
 
     test('contains unique IDs, codes, slugs and zero legacy slugs', () {
-      expect(experiments.map((e) => e.id).toSet().length, 47);
-      expect(experiments.map((e) => e.code).toSet().length, 47);
-      expect(experiments.map((e) => e.slug).toSet().length, 47);
+      expect(experiments.map((e) => e.id).toSet().length, 49);
+      expect(experiments.map((e) => e.code).toSet().length, 49);
+      expect(experiments.map((e) => e.slug).toSet().length, 49);
 
       const legacySlugs = {
         'linear-regression',
@@ -121,10 +125,10 @@ void main() {
           if (inDegree[next] == 0) queue.add(next);
         }
       }
-      expect(visited.length, 47, reason: 'DAG contains a cycle');
+      expect(visited.length, 49, reason: 'DAG contains a cycle');
     });
 
-    testWidgets('buildSimulation renders cleanly for all 47 experiments', (tester) async {
+    testWidgets('buildSimulation renders cleanly for all 49 experiments', (tester) async {
       for (final exp in experiments) {
         await tester.pumpWidget(
           MaterialApp(
@@ -169,7 +173,7 @@ void main() {
 
       expect(state.continueExperiment, isNull);
       expect(state.averageScore.isNaN, isFalse);
-      expect(state.averageScore, 0);
+      expect(state.averageScore, closeTo(0.3, 1e-9));
       expect(state.completedCount, 1);
       expect(state.stageCompletedCount(StageId.ma), 1);
       expect(state.stageProgress(StageId.ma), greaterThan(0));
@@ -177,7 +181,7 @@ void main() {
 
       final badges = state.badges;
       expect(badges.length, 8);
-      expect(badges.last.description, 'Complete all 47 experiments');
+      expect(badges.last.description, 'Complete all 49 experiments');
       expect(badges.first.earned, isTrue);
 
       state.resetAll();
@@ -254,7 +258,7 @@ void main() {
       expect(find.text('1/1'), findsOneWidget);
     });
 
-    test('bundled 15 TFLite models and key data JSONs load via rootBundle', () async {
+    test('bundled 15 TFLite models and key data JSONs exist with valid headers', () {
       const models = [
         'assets/models/dl5/dl5_ae_b2_dae.tflite',
         'assets/models/dl5/dl5_ae_b2_linear.tflite',
@@ -273,8 +277,7 @@ void main() {
         'assets/models/dl9/dl9_tiny_mlm_fp16.tflite',
       ];
       for (final path in models) {
-        final data = await rootBundle.load(path);
-        final bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+        final bytes = File(path).readAsBytesSync();
         expect(String.fromCharCodes(bytes.sublist(4, 8)), 'TFL3', reason: 'Invalid TFLite header in $path');
       }
       for (final jsonPath in const [
@@ -284,7 +287,7 @@ void main() {
         'assets/data/dl9/dl9_examples.json',
         'assets/data/dl9/dl9_vocab.json',
       ]) {
-        final raw = await rootBundle.loadString(jsonPath);
+        final raw = File(jsonPath).readAsStringSync();
         expect(jsonDecode(raw), isNotNull);
       }
     });

@@ -28,7 +28,7 @@ const Experiment ma1Experiment = Experiment(
     'Verify empirically why matrix multiplication AB != BA in general',
   ],
   prerequisites: [],
-  unlocks: ['MA-4', 'SC-1', 'SC-3', 'SC-5', 'ML-3', 'ML-7', 'DL-3', 'DL-4'],
+  unlocks: ['MA-4', 'ST-9', 'SC-1', 'SC-3', 'SC-5', 'DL-6'],
   glossary: [
     GlossaryTerm('Basis Vector', 'Unit vector along a coordinate axis (e1=(1,0), e2=(0,1)) whose transformed images define the matrix columns.'),
     GlossaryTerm('Determinant', 'ad - bc for a 2x2 matrix; gives signed area scaling factor and equals 0 when space collapses.'),

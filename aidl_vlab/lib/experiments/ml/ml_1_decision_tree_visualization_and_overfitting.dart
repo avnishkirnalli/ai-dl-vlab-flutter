@@ -27,7 +27,7 @@ const Experiment ml1Experiment = Experiment(
     'Prevent overfitting using max-depth limits and cost-complexity pruning',
   ],
   prerequisites: ['ST-2'],
-  unlocks: ['ML-2', 'ML-6'],
+  unlocks: ['ML-2'],
   glossary: [
     GlossaryTerm(
       'Gini Impurity',

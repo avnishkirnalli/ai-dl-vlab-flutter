@@ -27,7 +27,7 @@ const Experiment st8Experiment = Experiment(
     'Generate multi-step ARIMA forecasts with 80%/95% prediction intervals',
   ],
   prerequisites: ['MA-3', 'ST-2'],
-  unlocks: ['DL-7'],
+  unlocks: [],
   glossary: [
     GlossaryTerm('Stationarity', 'Property of a series whose mean, variance, and autocovariance remain constant over time.'),
     GlossaryTerm('ADF Test', 'Augmented Dickey-Fuller hypothesis test checking whether a unit root is present.'),

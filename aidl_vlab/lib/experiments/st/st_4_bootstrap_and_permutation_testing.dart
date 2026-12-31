@@ -27,7 +27,7 @@ const Experiment st4Experiment = Experiment(
     'Apply the Phipson-Smyth (b+1)/(m+1) p-value correction',
   ],
   prerequisites: ['ST-2', 'ST-3'],
-  unlocks: ['ML-4'],
+  unlocks: [],
   glossary: [
     GlossaryTerm(
       'Bootstrap',

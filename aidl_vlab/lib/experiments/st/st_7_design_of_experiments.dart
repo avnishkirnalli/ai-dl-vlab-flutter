@@ -27,7 +27,7 @@ const Experiment st7Experiment = Experiment(
     'Read SS, df, MS, F, and p-values in a replicated factorial ANOVA table',
   ],
   prerequisites: ['ST-3'],
-  unlocks: ['ML-4', 'DL-1'],
+  unlocks: [],
   glossary: [
     GlossaryTerm('Factorial Design (2^k)', 'Experiment testing all combinations of k factors at Low (-1) and High (+1) levels.'),
     GlossaryTerm('Main Effect', 'Average response change when moving one factor from Low to High.'),

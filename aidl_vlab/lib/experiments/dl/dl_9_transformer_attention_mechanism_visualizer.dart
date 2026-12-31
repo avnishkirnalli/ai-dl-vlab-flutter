@@ -25,7 +25,7 @@ const Experiment dl9Experiment = Experiment(
     'Inspect how attention temperature sharpens or softens 12x12 head weights',
   ],
   prerequisites: ['DL-2', 'DL-6'],
-  unlocks: ['AI-8'],
+  unlocks: [],
   glossary: [
     GlossaryTerm(
       'Self-Attention',

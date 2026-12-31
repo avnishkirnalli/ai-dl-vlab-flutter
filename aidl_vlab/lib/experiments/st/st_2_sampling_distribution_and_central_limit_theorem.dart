@@ -28,7 +28,7 @@ const Experiment st2Experiment = Experiment(
     'Explain why sample means approach Normal even for skewed or bimodal populations',
   ],
   prerequisites: ['ST-1'],
-  unlocks: ['ST-3', 'ST-4', 'ST-6', 'ST-8', 'ML-1', 'ML-3', 'ML-7'],
+  unlocks: ['ST-3', 'ST-4', 'ST-6', 'ST-8', 'ML-1'],
   glossary: [
     GlossaryTerm(
       'Sampling Distribution',

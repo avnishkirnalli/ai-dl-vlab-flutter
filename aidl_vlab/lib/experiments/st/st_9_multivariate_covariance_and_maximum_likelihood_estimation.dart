@@ -30,7 +30,7 @@ const Experiment st9Experiment = Experiment(
     'Explain multicollinearity (VIF) and why correlation does not imply causation.',
   ],
   prerequisites: ['MA-1', 'ST-3'],
-  unlocks: ['ML-8', 'ML-9'],
+  unlocks: ['ML-10'],
   glossary: [
     GlossaryTerm('Ordinary Least Squares (OLS)', 'Estimation method minimizing the sum of squared vertical residuals SSE = Σ(yᵢ − ŷᵢ)².') ,
     GlossaryTerm('Residual (eᵢ)', 'Difference between observed and predicted response: eᵢ = yᵢ − ŷᵢ.'),

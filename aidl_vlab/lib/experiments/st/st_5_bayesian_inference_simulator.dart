@@ -27,7 +27,7 @@ const Experiment st5Experiment = Experiment(
     'Interpret a 95% Bayesian equal-tailed credible interval',
   ],
   prerequisites: ['ST-1'],
-  unlocks: ['ST-9', 'ML-5', 'AI-5', 'AI-7'],
+  unlocks: ['AI-5'],
   glossary: [
     GlossaryTerm(
       'Prior Distribution',

@@ -28,7 +28,7 @@ const Experiment ma4Experiment = Experiment(
     'Distinguish symmetric matrices (real orthogonal eigenbases) from pure rotations',
   ],
   prerequisites: ['MA-1'],
-  unlocks: ['MA-6', 'ST-9', 'ML-3'],
+  unlocks: [],
   glossary: [
     GlossaryTerm('Eigenvector', 'Non-zero vector v whose direction stays unchanged (up to sign) under A: Av = lambda*v.'),
     GlossaryTerm('Eigenvalue', 'Scalar factor lambda by which an eigenvector is stretched or flipped by A.'),

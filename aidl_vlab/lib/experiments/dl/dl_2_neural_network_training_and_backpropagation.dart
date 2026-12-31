@@ -26,7 +26,7 @@ const Experiment dl2Experiment = Experiment(
     'Observe loss and predictions change after gradient updates',
   ],
   prerequisites: ['DL-1', 'MA-3', 'ML-2'],
-  unlocks: ['DL-3', 'DL-4', 'DL-5', 'DL-6', 'DL-9'],
+  unlocks: ['DL-3', 'DL-4', 'DL-5', 'DL-6', 'DL-7', 'DL-9'],
   theory: [
     TheorySection(
       'Forward propagation',

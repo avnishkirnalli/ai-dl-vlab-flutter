@@ -28,7 +28,7 @@ const Experiment ma5Experiment = Experiment(
     'Diagnose saddle-point stalls and multi-start sensitivity',
   ],
   prerequisites: ['MA-3'],
-  unlocks: ['SC-6', 'ML-9', 'DL-1', 'AI-4'],
+  unlocks: ['SC-6', 'DL-3', 'AI-4'],
   glossary: [
     GlossaryTerm('Convex Function', 'Bowl-shaped function where every local minimum is guaranteed to be a global minimum.'),
     GlossaryTerm('Saddle Point', 'Stationary point with zero gradient that curves upward in some directions and downward in others.'),

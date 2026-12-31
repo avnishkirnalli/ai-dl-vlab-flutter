@@ -27,7 +27,7 @@ const Experiment ml6Experiment = Experiment(
     'Evaluate the downstream effect of imputing versus dropping incomplete training rows',
   ],
   prerequisites: ['ML-2', 'ML-4'],
-  unlocks: ['ML-11'],
+  unlocks: ['ML-7', 'ML-11'],
   glossary: [
     GlossaryTerm(
       'Bagging',

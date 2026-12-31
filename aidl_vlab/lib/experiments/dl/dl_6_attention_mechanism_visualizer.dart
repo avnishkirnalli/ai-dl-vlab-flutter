@@ -25,7 +25,7 @@ const Experiment dl6Experiment = Experiment(
     'Read Top-5 Softmax class probabilities from ImageNet logits',
   ],
   prerequisites: ['DL-2', 'DL-3', 'DL-4', 'MA-1'],
-  unlocks: ['DL-7'],
+  unlocks: ['DL-9', 'AI-8'],
   glossary: [
     GlossaryTerm(
       'MobileNetV2',

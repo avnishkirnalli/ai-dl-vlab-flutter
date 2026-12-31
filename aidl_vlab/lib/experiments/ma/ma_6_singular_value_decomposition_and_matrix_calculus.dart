@@ -30,7 +30,7 @@ const Experiment ma6Experiment = Experiment(
     'Explain why reverse-mode automatic differentiation is much faster than finite differences for many parameters.',
   ],
   prerequisites: ['MA-3'],
-  unlocks: ['DL-2', 'DL-3', 'SC-4'],
+  unlocks: [],
   glossary: [
     GlossaryTerm('Computational Graph', 'Directed acyclic graph where each node performs one elementary operation (+, ×, ·², activation).'),
     GlossaryTerm('Upstream Gradient', 'Incoming gradient ∂L/∂out flowing backward into a gate from the loss side.'),

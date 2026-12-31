@@ -26,7 +26,7 @@ const Experiment dl5Experiment = Experiment(
     'Detect out-of-distribution Fashion-MNIST anomalies via MSE thresholds',
   ],
   prerequisites: ['ML-3', 'ML-5', 'DL-2', 'DL-4'],
-  unlocks: [],
+  unlocks: ['DL-7', 'DL-8', 'AI-6', 'AI-7', 'AI-8'],
   theory: [
     TheorySection(
       'Encoder and decoder',

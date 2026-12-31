@@ -27,7 +27,7 @@ const Experiment sc4Experiment = Experiment(
     'Contrast MLP global weighted-sum hidden units with localized Gaussian RBF units',
   ],
   prerequisites: ['MA-3', 'SC-2', 'SC-3'],
-  unlocks: ['SC-6', 'DL-1', 'DL-2', 'DL-3', 'DL-4', 'DL-5', 'DL-7', 'AI-5'],
+  unlocks: ['SC-6', 'AI-5'],
   glossary: [
     GlossaryTerm('Hidden Layer', 'Intermediate neuron layer creating non-linear feature combinations.'),
     GlossaryTerm('Backpropagation', 'Reverse-mode chain rule computing dL/dW for every weight in one backward pass.'),
