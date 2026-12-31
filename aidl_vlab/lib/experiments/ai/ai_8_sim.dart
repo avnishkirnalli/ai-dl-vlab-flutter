@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../theme/app_theme.dart';
-import '../../widgets/sim_kit.dart';
+import '../../sims/sim_kit.dart';
+import '../../theme.dart';
 import 'ai_8_math.dart';
 
 /// Interactive Flutter simulation for AI-8: Object Detection with YOLO.

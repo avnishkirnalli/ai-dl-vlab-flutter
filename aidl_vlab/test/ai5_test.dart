@@ -80,7 +80,10 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text('Train 100 Episodes'));
+        final trainBtn = find.text('Train 100 Episodes');
+        await tester.ensureVisible(trainBtn);
+        await tester.pumpAndSettle();
+        await tester.tap(trainBtn);
         await tester.pumpAndSettle();
 
         expect(find.text('100'), findsOneWidget);

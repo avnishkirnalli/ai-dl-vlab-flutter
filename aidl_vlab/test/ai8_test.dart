@@ -76,7 +76,10 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text('Align (IoU=1)'));
+        final alignBtn = find.text('Align (IoU=1)');
+        await tester.ensureVisible(alignBtn);
+        await tester.pumpAndSettle();
+        await tester.tap(alignBtn);
         await tester.pumpAndSettle();
         expect(find.text('1.000'), findsOneWidget);
         expect(tester.takeException(), isNull);

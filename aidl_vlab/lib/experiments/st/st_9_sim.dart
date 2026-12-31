@@ -2,8 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../theme/app_theme.dart';
-import '../../widgets/sim_kit.dart';
+import '../../sims/sim_kit.dart';
+import '../../theme.dart';
 import 'st_9_math.dart';
 
 /// Interactive Flutter simulation for ST-9: Linear and Multiple Linear Regression.
@@ -457,8 +457,7 @@ class _St9SimulationState extends State<St9Simulation> {
       if (highVif) ...[
         const SizedBox(height: 10),
         const HintBanner(
-          text:
-              'High multicollinearity detected (VIF > 5). Individual coefficient estimates β̂₁ and β̂₂ become sensitive to small noise changes.',
+          'High multicollinearity detected (VIF > 5). Individual coefficient estimates β̂₁ and β̂₂ become sensitive to small noise changes.',
         ),
       ],
     ];
